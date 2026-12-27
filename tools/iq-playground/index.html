@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="IQ信号の振幅、位相、周波数を操作し、複素平面と時間波形の動きから意味を学ぶシミュレーターです。">
+<title>IQ Playground | Shiki Tools</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="/shared/theme.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <a href="/">Shiki Tools</a>
+    <h1>IQ Playground</h1>
+  </div>
+  <label class="theme">表示
+    <select data-theme-select>
+      <option value="auto">自動</option>
+      <option value="light">ライト</option>
+      <option value="dark">ダーク</option>
+    </select>
+  </label>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="実験の選択">
+    <button type="button" data-experiment-tab="free">自由操作</button>
+    <button type="button" data-experiment-tab="phase">実験1 位相</button>
+    <button type="button" data-experiment-tab="amplitude">実験2 振幅</button>
+    <button type="button" data-experiment-tab="frequency">実験3 周波数</button>
+    <button type="button" data-experiment-tab="sign">実験4 正負の周波数</button>
+    <button type="button" data-experiment-tab="restore">実験5 振幅と位相の復元</button>
+  </nav>
+
+  <section class="guide" data-experiment="free">
+    <h2>自由操作</h2>
+    <p>ベクトルの先端はドラッグできます。複素平面の<span class="i">青い棒（I）</span>と<span class="q">オレンジの棒（Q）</span>の長さが、時間波形の現在の値になります。</p>
+  </section>
+
+  <section class="guide" data-experiment="phase" hidden>
+    <h2>位相とIQ成分の関係</h2>
+    <p>角度を順に押し、<span class="i">I</span>と<span class="q">Q</span>がそれぞれ0になる角度と、±1になる角度を確かめてください。</p>
+    <div class="actions">
+      <button type="button" data-action="angle" data-value="0">0°</button>
+      <button type="button" data-action="angle" data-value="90">90°</button>
+      <button type="button" data-action="angle" data-value="180">180°</button>
+      <button type="button" data-action="angle" data-value="270">270°</button>
+    </div>
+  </section>
+
+  <section class="guide" data-experiment="amplitude" hidden>
+    <h2>振幅の変更</h2>
+    <p>位相を30°に固定しています。振幅を変え、ベクトルの長さ、<span class="i">I</span>と<span class="q">Q</span>の値、位相のうち、変わるものと変わらないものを見分けてください。</p>
+    <div class="actions">
+      <button type="button" data-action="amplitude" data-value="0">A = 0</button>
+      <button type="button" data-action="amplitude" data-value="0.5">A = 0.5</button>
+      <button type="button" data-action="amplitude" data-value="1">A = 1</button>
+      <button type="button" data-action="amplitude" data-value="2">A = 2</button>
+    </div>
+  </section>
+
+  <section class="guide" data-experiment="frequency" hidden>
+    <h2>周波数の変更</h2>
+    <p>回転の速さと、時間波形の周期Tを見比べてください。再生速度が0.25倍のため、1 Hzの1回転は実時間で4秒かかります。</p>
+    <div class="actions">
+      <button type="button" data-action="frequency" data-value="0">0 Hz</button>
+      <button type="button" data-action="frequency" data-value="0.5">0.5 Hz</button>
+      <button type="button" data-action="frequency" data-value="1">1 Hz</button>
+      <button type="button" data-action="frequency" data-value="2">2 Hz</button>
+      <button type="button" data-action="frequency" data-value="5">5 Hz</button>
+      <button type="button" data-action="frequency" data-value="-1">−1 Hz</button>
+    </div>
+  </section>
+
+  <section class="guide" data-experiment="sign" hidden>
+    <h2>正負の周波数の比較</h2>
+    <p>濃い線が+f、薄く太い線が−fです。時間波形を「Iのみ」にして、2つの信号を見分けられるか試してください。次に「Qのみ」で確かめてください。</p>
+    <div class="actions">
+      <button type="button" data-action="wave" data-value="i">Iのみ</button>
+      <button type="button" data-action="wave" data-value="q">Qのみ</button>
+      <button type="button" data-action="wave" data-value="both">両方</button>
+      <button type="button" data-action="play" data-value="">再生</button>
+    </div>
+  </section>
+
+  <section class="guide" data-experiment="restore" hidden>
+    <h2>IとQからの振幅と位相の復元</h2>
+    <p><span class="i">I</span>と<span class="q">Q</span>の値を入力するか、点をドラッグしてください。第1象限と第3象限でQ/Iが同じ値になるときの、atanとatan2の結果を比べてください。</p>
+    <div class="actions">
+      <button type="button" data-action="iq" data-value="1,1">(1, 1)</button>
+      <button type="button" data-action="iq" data-value="-1,1">(−1, 1)</button>
+      <button type="button" data-action="iq" data-value="-1,-1">(−1, −1)</button>
+      <button type="button" data-action="iq" data-value="1,-1">(1, −1)</button>
+      <button type="button" data-action="iq" data-value="0,1">(0, 1)</button>
+      <button type="button" data-action="iq" data-value="0,0">(0, 0)</button>
+    </div>
+  </section>
+
+  <div class="bench">
+    <section class="panel plane" aria-labelledby="plane-title">
+      <div class="panel-head">
+        <h2 id="plane-title">複素平面 <span lang="en">IQ Plane</span></h2>
+        <div class="segments" role="group" aria-label="表示範囲">
+          <button type="button" data-action="range" data-value="1.25">±1.25</button>
+          <button type="button" data-action="range" data-value="2.25">±2.25</button>
+        </div>
+      </div>
+      <svg id="plane" role="group" aria-label="複素平面。横軸はI、縦軸はQ"></svg>
+      <p class="status" data-out="rotation"></p>
+    </section>
+
+    <section class="panel waveform" aria-labelledby="wave-title">
+      <div class="panel-head">
+        <h2 id="wave-title">時間波形 <span lang="en">Time Domain</span></h2>
+        <div class="segments" role="group" aria-label="表示する波形">
+          <button type="button" data-action="wave" data-value="i">Iのみ</button>
+          <button type="button" data-action="wave" data-value="q">Qのみ</button>
+          <button type="button" data-action="wave" data-value="both">両方</button>
+        </div>
+      </div>
+      <svg id="waveform" role="img" aria-label="IとQの時間波形"></svg>
+      <ul class="legend">
+        <li data-legend="i"><span class="key i"></span><span data-out="legendI"></span></li>
+        <li data-legend="q"><span class="key q"></span><span data-out="legendQ"></span></li>
+        <li data-legend="mirror"><span class="key mirror"></span>薄く太い線は−f</li>
+      </ul>
+    </section>
+
+    <fieldset class="panel player">
+      <legend class="hidden">再生</legend>
+      <button type="button" class="primary" data-action="toggle" id="toggle">再生</button>
+      <button type="button" data-action="step" data-value="-1" aria-label="1ステップ戻る">戻る</button>
+      <button type="button" data-action="step" data-value="1" aria-label="1ステップ進む">進む</button>
+      <button type="button" data-action="reset">リセット</button>
+      <input type="range" id="seek" min="0" max="10" step="0.005" value="0" aria-label="時刻">
+      <output for="seek" data-out="clock"></output>
+    </fieldset>
+
+    <section class="panel controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">パラメータ</h2>
+        <div class="param" data-param="amplitude" data-for="signal">
+          <label for="amplitude">振幅 Amplitude <var>A</var></label>
+          <span class="entry"><input type="number" id="amplitude" min="0" max="2" step="0.01" value="1"><span class="unit"></span></span>
+          <input type="range" min="0" max="2" step="0.01" value="1" aria-label="振幅 Amplitude">
+        </div>
+        <div class="param" data-param="frequency" data-for="signal">
+          <label for="frequency">周波数 Frequency <var>f</var></label>
+          <span class="entry"><input type="number" id="frequency" min="-5" max="5" step="0.1" value="1"><span class="unit">Hz</span></span>
+          <input type="range" min="-5" max="5" step="0.1" value="1" aria-label="周波数 Frequency">
+        </div>
+        <div class="param" data-param="phase" data-for="signal">
+          <label for="phase">初期位相 Initial phase <var>φ</var></label>
+          <span class="entry"><input type="number" id="phase" min="0" max="360" step="1" value="0"><span class="unit">°</span></span>
+          <input type="range" min="0" max="360" step="1" value="0" aria-label="初期位相 Initial phase">
+        </div>
+        <div class="param" data-param="i" data-for="input">
+          <label for="i">I成分 In-phase</label>
+          <span class="entry"><input type="number" id="i" min="-2" max="2" step="0.01" value="1"><span class="unit"></span></span>
+          <input type="range" min="-2" max="2" step="0.01" value="1" aria-label="I成分 In-phase">
+        </div>
+        <div class="param" data-param="q" data-for="input">
+          <label for="q">Q成分 Quadrature</label>
+          <span class="entry"><input type="number" id="q" min="-2" max="2" step="0.01" value="1"><span class="unit"></span></span>
+          <input type="range" min="-2" max="2" step="0.01" value="1" aria-label="Q成分 Quadrature">
+        </div>
+        <div class="param" data-param="speed" data-for="signal">
+          <label for="speed">再生速度 Speed</label>
+          <span class="entry"><input type="number" id="speed" min="0.05" max="2" step="0.05" value="0.25"><span class="unit">倍</span></span>
+          <input type="range" min="0.05" max="2" step="0.05" value="0.25" aria-label="再生速度 Speed">
+        </div>
+      <p class="note" data-out="referenceNote"></p>
+      <div data-for="input">
+        <h3>復元の結果</h3>
+        <dl class="readouts">
+          <div><dt>振幅 √(I² + Q²)</dt><dd class="z" data-out="restoredAmplitude"></dd></div>
+          <div><dt>位相 atan2(Q, I)</dt><dd class="z" data-out="restoredPhase"></dd></div>
+          <div><dt>比較用 atan(Q/I)</dt><dd data-out="atanPhase"></dd></div>
+          <div><dt>象限</dt><dd data-out="quadrant"></dd></div>
+        </dl>
+      </div>
+      <div data-for="signal">
+        <h3>瞬時位相の指定</h3>
+        <div class="angles">
+          <button type="button" data-action="angle" data-value="0">0°</button>
+          <button type="button" data-action="angle" data-value="30">30°</button>
+          <button type="button" data-action="angle" data-value="45">45°</button>
+          <button type="button" data-action="angle" data-value="60">60°</button>
+          <button type="button" data-action="angle" data-value="90">90°</button>
+          <button type="button" data-action="angle" data-value="135">135°</button>
+          <button type="button" data-action="angle" data-value="180">180°</button>
+          <button type="button" data-action="angle" data-value="225">225°</button>
+          <button type="button" data-action="angle" data-value="270">270°</button>
+          <button type="button" data-action="angle" data-value="315">315°</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="details">
+    <section class="panel" aria-labelledby="values-title">
+      <h2 id="values-title">現在の値</h2>
+      <table class="comparison" hidden>
+        <thead><tr><th scope="col">比較</th><th scope="col">+f</th><th scope="col">−f</th><th scope="col">関係</th></tr></thead>
+        <tbody>
+          <tr class="i"><th scope="row">I</th><td data-out="plusI"></td><td data-out="minusI"></td><td data-out="relationI"></td></tr>
+          <tr class="q"><th scope="row">Q</th><td data-out="plusQ"></td><td data-out="minusQ"></td><td data-out="relationQ"></td></tr>
+          <tr class="z"><th scope="row">θ</th><td data-out="plusTheta"></td><td data-out="minusTheta"></td><td></td></tr>
+        </tbody>
+      </table>
+      <dl class="readouts">
+        <div><dt>時刻 <var>t</var></dt><dd class="" data-out="time"></dd></div>
+        <div><dt>振幅 <var>A</var></dt><dd class="z" data-out="amplitude"></dd></div>
+        <div><dt>周波数 <var>f</var></dt><dd class="" data-out="frequency"></dd></div>
+        <div><dt>周期 <var>T</var></dt><dd class="" data-out="period"></dd></div>
+        <div><dt>初期位相 <var>φ</var></dt><dd class="" data-out="initialPhase"></dd></div>
+        <div><dt>瞬時位相 <var>θ</var></dt><dd class="z" data-out="theta"></dd></div>
+        <div><dt>I成分</dt><dd class="i" data-out="i"></dd></div>
+        <div><dt>Q成分</dt><dd class="q" data-out="q"></dd></div>
+        <div><dt>複素数表現 <var>z</var></dt><dd class="z" data-out="complex"></dd></div>
+        <div><dt>極形式表現</dt><dd class="z" data-out="polar"></dd></div>
+        <div><dt>|<var>z</var>|（IとQから復元）</dt><dd class="z" data-out="magnitude"></dd></div>
+        <div><dt>I² + Q²</dt><dd class="" data-out="power"></dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="formula-title">
+      <h2 id="formula-title">現在の値を代入した数式</h2>
+      <div id="formula"></div>
+      <p class="note">表示は丸めた値、計算は丸める前の値です。</p>
+    </section>
+
+    <section class="panel explanation" aria-labelledby="explanation-title">
+      <h2 id="explanation-title">解説</h2>
+
+      <div data-experiment="free">
+        <p>IQ信号の基本になる複素正弦波は、次の式で表します。</p>
+        <p class="equation"><span class="z">z(t)</span> = A exp(j(2πft + φ)) = <span class="i">I(t)</span> + j<span class="q">Q(t)</span></p>
+        <p>紫のベクトルがz(t)で、横軸への射影がI、縦軸への射影がQです。ベクトルが回転すると射影の長さが変わり、その変化を時間軸に沿って並べたものが時間波形です。</p>
+        <p>再生中に周波数を変えても、ベクトルは跳ばずに現在の角度から回り続けます。変えた時刻をt₀、そのときの位相をθ₀として、以後の位相をθ = 2πf(t − t₀) + θ₀で計算しているためです。</p>
+      </div>
+
+      <div data-experiment="phase" hidden>
+        <p>半径Aの円の上で角度θにある点の座標は、(A cos θ, A sin θ)です。横の座標がI、縦の座標がQになります。</p>
+        <table>
+          <thead><tr><th scope="col">θ</th><th scope="col">I = cos θ</th><th scope="col">Q = sin θ</th><th scope="col">ベクトルの向き</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0°</th><td>1</td><td>0</td><td>右</td></tr>
+            <tr><th scope="row">90°</th><td>0</td><td>1</td><td>上</td></tr>
+            <tr><th scope="row">180°</th><td>−1</td><td>0</td><td>左</td></tr>
+            <tr><th scope="row">270°</th><td>0</td><td>−1</td><td>下</td></tr>
+          </tbody>
+        </table>
+        <p>Iの大きさが最大のときQは0になり、Qの大きさが最大のときIは0になります。sin θ = cos(θ − 90°)なので、正の周波数では、Qの波形はIの波形より90°遅れて山に達します。</p>
+      </div>
+
+      <div data-experiment="amplitude" hidden>
+        <p>振幅をk倍にすると、I = A cos θもQ = A sin θも同じk倍になります。ベクトルの長さと円の半径もk倍になります。比Q/Iとそれぞれの符号は変わらないため、位相は30°のままです。</p>
+        <p>振幅が0になると、ベクトルは原点の1点になり、向きを持ちません。IとQはどちらも0になり、この2つの値から位相を復元することはできません。</p>
+      </div>
+
+      <div data-experiment="frequency" hidden>
+        <p>周波数fは1秒間の回転数、周期T = 1/|f|は1回転にかかる時間です。周波数を2倍にすると、時間波形の山の間隔は半分になります。</p>
+        <p>周波数0では位相が時間とともに変わらず、ベクトルは静止します。IとQは一定の値になり、波形は水平線です。1回転が終わらないため、有限の周期は存在しません。</p>
+        <p>再生速度は、画面上で時刻が進む速さです。周波数の値と、ある時刻tでのI、Qの値は再生速度によって変わりません。</p>
+      </div>
+
+      <div data-experiment="sign" hidden>
+        <p>初期位相が0°のとき、次の関係が成り立ちます。</p>
+        <p class="equation"><span class="i">cos(2πft) = cos(−2πft)</span><br><span class="q">sin(2πft) = −sin(−2πft)</span></p>
+        <p>2本のベクトルはI軸に対して上下対称に動くので、横軸への射影であるIは常に等しくなります。Iだけを見ても、反時計回りと時計回りを区別できません。</p>
+        <p>Qは符号が逆になります。+fではIの山から1/4周期後にQの山が現れ、−fではQの谷が現れます。IとQの両方を見ると、この順序から回転方向が分かります。</p>
+        <p>初期位相を0°と180°以外にするとI同士も一致しなくなりますが、これは2つの信号の初期位相が分かっている場合の比較です。Iの波形A cos(2πft + φ)は、周波数−f、初期位相−φの信号のIとも一致するため、位相が未知の信号ではIだけから周波数の符号を決められません。</p>
+      </div>
+
+      <div data-experiment="restore" hidden>
+        <p>IとQはベクトル先端の座標なので、長さは√(I² + Q²)、角度はatan2(Q, I)で求まります。</p>
+        <p>atanは比Q/Iだけを受け取ります。(1, 1)と(−1, −1)はどちらもQ/I = 1で、atanの結果は両方とも45°です。実際の角度は45°と225°で、180°違います。atanの値は−90°から90°までなので、Iが負になる第2象限と第3象限の角度を表せません。</p>
+        <p>atan2はQとIを別々に受け取り、2つの符号から象限を判定します。結果は−180°から180°までの全周になり、Iが0でも計算できます。</p>
+        <p>1つの時刻のIとQから分かるのは、その時刻の振幅と位相です。周波数を求めるには、別の時刻のIとQも測り、位相の変化を調べます。この実験の時間波形は、値が変化しない信号として水平線で表示しています。</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">IQ信号の疑問と答え</h2>
+      <details>
+        <summary>位相とは</summary>
+        <p>円の上のどこにいるかを表す角度です。I軸の正の向きを0°とし、反時計回りに測ります。初期位相φは時刻0での角度、瞬時位相θは時刻tでの角度です。</p>
+        <button type="button" data-experiment-link="phase">実験1を開く</button>
+      </details>
+      <details>
+        <summary>振幅とは</summary>
+        <p>原点からベクトル先端までの長さです。時間波形では、中心線から山の頂上までの高さになります。</p>
+        <button type="button" data-experiment-link="amplitude">実験2を開く</button>
+      </details>
+      <details>
+        <summary>周波数とは</summary>
+        <p>ベクトルが1秒間に回転する回数です。2 Hzなら1秒間に2回転し、1回転にかかる時間（周期）は0.5秒です。</p>
+        <button type="button" data-experiment-link="frequency">実験3を開く</button>
+      </details>
+      <details>
+        <summary>I成分とQ成分とは</summary>
+        <p>I成分はベクトルを横軸に射影した長さで、A cos θです。Q成分は縦軸に射影した長さで、A sin θです。Iはin-phase（同相）、Qはquadrature（直交）の頭文字です。</p>
+        <button type="button" data-experiment-link="phase">実験1を開く</button>
+      </details>
+      <details>
+        <summary>IとQが90度ずれている理由</summary>
+        <p>平面上の点を表すには、直交する2本の軸が要ります。cosを90°遅らせた波がsinで、この2つが直交する2軸への射影になります。ずれが0°だと2つの値は同じになり、2つ目の値から新しい情報が得られません。</p>
+        <button type="button" data-experiment-link="phase">実験1を開く</button>
+      </details>
+      <details>
+        <summary>IQ信号を使用する理由</summary>
+        <p>実数の値が1つだけでは、振幅と位相を分けられません。たとえばI = 0.5は、振幅0.5で位相0°の場合にも、振幅1で位相60°の場合にも現れます。Q成分も測ると両者を区別でき、周波数の正負も判定できます。レーダでは、周波数の正負から目標の接近と離反を区別します。</p>
+        <button type="button" data-experiment-link="sign">実験4を開く</button>
+      </details>
+      <details>
+        <summary>IとQから振幅と位相を取得できる理由</summary>
+        <p>IとQはベクトル先端の座標です。原点からの距離は三平方の定理で√(I² + Q²)、角度はatan2(Q, I)で求まります。</p>
+        <button type="button" data-experiment-link="restore">実験5を開く</button>
+      </details>
+      <details>
+        <summary>正の周波数と負の周波数の違い</summary>
+        <p>回転方向が逆です。正の周波数では反時計回り、負の周波数では時計回りに回転します。1秒間の回転数は、絶対値が同じなら等しくなります。</p>
+        <button type="button" data-experiment-link="sign">実験4を開く</button>
+      </details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>入力した内容は外部に送信しません。この端末にも保存しません。</p>
+  <p><a href="/">Shiki Tools</a></p>
+</footer>
+</body>
+</html>

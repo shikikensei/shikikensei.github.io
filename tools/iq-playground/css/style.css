@@ -1,0 +1,712 @@
+/* 色の意味は、グラフ、数値、数式で共通。I は青、Q はオレンジ、合成ベクトルは紫、補助線はグレー。 */
+:root {
+  --i: light-dark(#1672d4, #3f8ef2);
+  --q: light-dark(#b85400, #e08a2e);
+  --z: light-dark(#6f1d9e, #d6a0ff);
+  --aux: light-dark(#7b878a, #87959a);
+  --grid: light-dark(#e3e7e8, #2b3436);
+}
+
+.i { color: var(--i); }
+.q { color: var(--q); }
+.z { color: var(--z); }
+
+[hidden] {
+  display: none !important;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.wrap {
+  width: min(1480px, 100% - 32px);
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+}
+
+.top > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+}
+
+.top h1 {
+  font-size: 20px;
+}
+
+.top a {
+  font-size: 14px;
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.theme select {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+/* ボタン */
+button {
+  min-height: 40px;
+  font-size: 15px;
+  line-height: 1.3;
+  touch-action: manipulation;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button[aria-pressed='true'],
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 実験の選択と課題 */
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-margin-top: 8px;
+  padding: 3px;
+  margin-inline: -3px;
+}
+
+.tabs button {
+  flex: none;
+}
+
+.guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  padding-block: 10px;
+}
+
+.guide h2 {
+  font-size: 16px;
+}
+
+.guide p {
+  flex: 1 1 420px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.guide .i,
+.guide .q {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* グラフと操作欄 */
+.panel {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.panel h2 {
+  font-size: 15px;
+}
+
+.panel h2 span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.panel h3 {
+  margin-block: 12px 6px;
+  font-size: 14px;
+}
+
+.bench {
+  display: grid;
+  grid-template: 'plane wave side' auto 'player player side' auto / minmax(0, 1fr) minmax(0, 1.12fr) 300px;
+  gap: 12px;
+}
+
+.plane { grid-area: plane; }
+.waveform { grid-area: wave; }
+.player { grid-area: player; }
+.controls { grid-area: side; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.segments {
+  display: flex;
+  flex: none;
+}
+
+.segments button {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 0;
+  font-size: 13px;
+}
+
+.segments button + button {
+  margin-left: -1px;
+}
+
+.segments button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.segments button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+
+.bench svg {
+  display: block;
+  width: 100%;
+  height: clamp(340px, 100vh - 390px, 600px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.status,
+.legend {
+  min-height: 24px;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.key.mirror {
+  height: 8px;
+  opacity: 0.35;
+}
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#toggle {
+  min-width: 96px;
+}
+
+#seek {
+  flex: 1 1 200px;
+}
+
+.player output {
+  min-width: 100px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* パラメータ */
+input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+}
+
+.param {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.param input[type='range'] {
+  grid-column: 1 / -1;
+}
+
+.param[data-param='amplitude'] input[type='range'] { accent-color: var(--z); }
+.param[data-param='i'] input[type='range'] { accent-color: var(--i); }
+.param[data-param='q'] input[type='range'] { accent-color: var(--q); }
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.entry input {
+  width: 82px;
+  padding: 3px 6px;
+  font-size: 16px;
+  text-align: right;
+}
+
+.unit {
+  width: 20px;
+  color: var(--muted);
+}
+
+.note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.note:empty {
+  display: none;
+}
+
+.angles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.angles button {
+  padding-inline: 0;
+  font-size: 14px;
+}
+
+/* 数値、数式、解説 */
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.readouts {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.readouts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-block: 5px;
+  border-top: 1px solid var(--line);
+}
+
+.readouts dt {
+  color: var(--muted);
+}
+
+.readouts dd {
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.readouts dd:is(.i, .q, .z) {
+  font-weight: 600;
+}
+
+#formula {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 0 16px;
+}
+
+#formula p {
+  font: 14px/1.75 var(--mono);
+  white-space: pre-wrap;
+}
+
+#formula .i,
+#formula .q,
+#formula .z {
+  font-weight: 600;
+}
+
+.explanation {
+  font-size: 15px;
+}
+
+.explanation p {
+  margin-top: 10px;
+}
+
+.equation {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 5px 4px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+}
+
+th:first-child {
+  text-align: left;
+}
+
+.comparison {
+  margin-bottom: 14px;
+}
+
+.faq {
+  margin-block: 32px 40px;
+}
+
+.faq h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.faq details {
+  max-width: 860px;
+  border-top: 1px solid var(--line);
+}
+
+.faq summary {
+  padding-block: 10px;
+  cursor: pointer;
+}
+
+.faq p {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.faq details button {
+  margin-bottom: 14px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 20px 32px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* SVG の部品 */
+svg text {
+  fill: var(--ink);
+  font: 13px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+svg .tick {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+svg .axis-name {
+  fill: var(--muted);
+}
+
+/* 線と重なっても読めるように、文字を背景色で縁取る。 */
+svg .label,
+svg .axis-name,
+.period text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+svg .label {
+  font-weight: 600;
+}
+
+svg .angle-text {
+  font-size: 15px;
+  white-space: pre;
+}
+
+svg .label.i { fill: var(--i); }
+svg .label.q { fill: var(--q); }
+svg .label.z { fill: var(--z); }
+
+.grid-line { stroke: var(--grid); }
+.axis { stroke: var(--aux); }
+
+.orbit {
+  fill: none;
+  stroke: var(--aux);
+  stroke-width: 1.5;
+}
+
+.guideline,
+.reference line {
+  fill: none;
+  stroke: var(--aux);
+}
+
+.guideline {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.projection {
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--z);
+  stroke-width: 6;
+}
+
+.angle {
+  fill: none;
+  stroke: var(--z);
+  stroke-width: 1.5;
+}
+
+.turn {
+  fill: none;
+  stroke: var(--z);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.vector {
+  stroke: var(--z);
+  stroke-width: 3.5;
+}
+
+.vector-head,
+.tip {
+  fill: var(--z);
+}
+
+.tip {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* −f の信号は、同じ色の薄く太い線にする。 */
+.phasor.mirror :is(.vector, .projection) {
+  stroke-width: 9;
+  stroke-opacity: 0.35;
+}
+
+.phasor.mirror :is(.vector-head, .tip) {
+  opacity: 0.55;
+}
+
+.phasor.mirror .trail {
+  opacity: 0.5;
+}
+
+.handle {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:hover {
+  fill: var(--z);
+  fill-opacity: 0.12;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.wave.mirror {
+  stroke-width: 8;
+  stroke-opacity: 0.35;
+}
+
+.dot {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.dot.mirror {
+  fill-opacity: 0.55;
+}
+
+/* 現在時刻より後の波形を薄く見せる。 */
+.future {
+  fill: var(--surface);
+  fill-opacity: 0.5;
+}
+
+.now {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.reference line {
+  stroke-dasharray: 2 3;
+}
+
+.period path {
+  fill: none;
+  stroke: var(--muted);
+}
+
+#waveform {
+  cursor: crosshair;
+}
+
+@media (max-width: 1099px) {
+  .bench {
+    grid-template: 'plane wave' auto 'player player' auto 'side side' auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .bench svg {
+    height: clamp(300px, 46vw, 460px);
+  }
+
+  .details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .explanation {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 719px) {
+  .wrap {
+    width: calc(100% - 20px);
+  }
+
+  .bench,
+  .details {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .panel {
+    padding: 10px;
+  }
+
+  #plane {
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  #waveform {
+    height: 260px;
+  }
+
+  .guide p {
+    flex-basis: 100%;
+  }
+
+  /* グラフとパラメータのどちらを見ていても再生を操作できるように、画面の下に固定する。 */
+  .player {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    order: 4;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    gap: 4px 6px;
+    box-shadow: 0 -2px 8px rgb(0 0 0 / 0.12);
+  }
+
+  .player button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  #toggle {
+    min-width: 80px;
+  }
+
+  .player output {
+    min-width: 92px;
+    font-size: 14px;
+  }
+
+  .player button {
+    flex: 1 1 auto;
+  }
+
+  #seek {
+    flex-basis: calc(100% - 110px);
+  }
+}

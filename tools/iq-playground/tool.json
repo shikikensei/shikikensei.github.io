@@ -1,0 +1,9 @@
+{
+  "id": "iq-playground",
+  "name": "IQ Playground",
+  "summary": "IQ信号の振幅、位相、周波数を操作し、複素平面と時間波形の動きから意味を学ぶシミュレーターです。",
+  "category": "learning",
+  "status": "stable",
+  "added": "2026-12-28",
+  "updated": "2026-12-28"
+}
