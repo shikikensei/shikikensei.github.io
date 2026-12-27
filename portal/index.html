@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="生活、工学、学習に使う自作のWebツール集。登録不要で、ブラウザだけで動きます。">
+<title>Shiki Tools</title>
+<link rel="icon" href="portal/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shared/tokens.css">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="portal/portal.css">
+<script src="shared/theme.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <h1><img src="portal/favicon.svg" width="28" height="28" alt="">Shiki Tools</h1>
+  <label class="theme">表示
+    <select data-theme-select>
+      <option value="auto">自動</option>
+      <option value="light">ライト</option>
+      <option value="dark">ダーク</option>
+    </select>
+  </label>
+</header>
+
+<main class="wrap">
+  <p class="lead">生活、工学、学習に使う自作のWebツール集です。登録もインストールも要りません。</p>
+
+  <nav aria-label="カテゴリ">
+    <ul class="categories">
+<!-- build:nav -->
+    </ul>
+  </nav>
+
+  <div class="layout">
+    <div class="catalog">
+<!-- build:catalog -->
+    </div>
+    <section class="recent" aria-labelledby="recent-title">
+      <h2 id="recent-title">最近の追加と更新</h2>
+      <ul>
+<!-- build:recent -->
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>入力した内容は外部に送信しません。保存が必要なツールは、この端末のブラウザに保存します。</p>
+  <p><a href="https://github.com/shikikensei">GitHub</a></p>
+</footer>
+</body>
+</html>

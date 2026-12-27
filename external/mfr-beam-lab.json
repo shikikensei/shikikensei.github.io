@@ -1,0 +1,10 @@
+{
+  "id": "mfr-beam-lab",
+  "name": "MFRビームスケジューリング研究室",
+  "summary": "多機能レーダが1本のビームの時間を捜索と追尾に配分する方法を、10の並べ方で見比べる教材です。",
+  "category": "learning",
+  "status": "beta",
+  "added": "2026-11-21",
+  "updated": "2026-11-21",
+  "url": "https://shikikensei.github.io/mfr-beam-lab/"
+}

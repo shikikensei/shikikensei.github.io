@@ -1,0 +1,28 @@
+/*
+ * 全ツール共通の変数。既存の変数名と意味は変えない。ツール側で上書きしてよい。
+ * 表示モードは OS の設定に従い、html の data-theme（light / dark）で上書きする。
+ */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f7, #111516);
+  --surface: light-dark(#ffffff, #1a2021);
+  --ink: light-dark(#1b2426, #e4e9e9);
+  --muted: light-dark(#566366, #9dabad);
+  --line: light-dark(#d5dbdc, #323b3d);
+  --accent: light-dark(#0b6570, #6cc5cf);
+  --on-accent: light-dark(#ffffff, #0c1a1c);
+  --warn: light-dark(#8a4b08, #e6ad6a);
+
+  --font: system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --radius: 6px;
+  --space: 8px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

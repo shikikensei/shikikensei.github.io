@@ -1,0 +1,10 @@
+{
+  "id": "radar-intro-simulators",
+  "name": "レーダ入門シミュレータ",
+  "summary": "レーダの原理を、図を操作しながら学ぶ教材です。入門18回、中級8回、用語集、単体のビューアがあります。",
+  "category": "learning",
+  "status": "stable",
+  "added": "2026-11-18",
+  "updated": "2026-12-04",
+  "url": "https://shikikensei.github.io/radar-intro-simulators/"
+}

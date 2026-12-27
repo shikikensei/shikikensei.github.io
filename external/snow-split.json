@@ -1,0 +1,10 @@
+{
+  "id": "snow-split",
+  "name": "SnowSplit",
+  "summary": "スノーボード走行会の費用を入力すると、参加者ごとの負担額と送金の組み合わせを計算します。",
+  "category": "life",
+  "status": "stable",
+  "added": "2026-12-27",
+  "updated": "2026-12-28",
+  "url": "https://shikikensei.github.io/snow-split/"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "shiki-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ブラウザで使える自作ツールのポータル",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  }
+}
