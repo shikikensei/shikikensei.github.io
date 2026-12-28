@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="キャンプ用品レンタル店の記録を6種類の持ち方で見比べ、データベースの種類と選び方を学ぶ教材です。">
+<title>データベース図鑑 | Shiki Tools</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="/shared/theme.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <a href="/">Shiki Tools</a>
+    <h1>データベース図鑑</h1>
+  </div>
+  <label class="theme">表示
+    <select data-theme-select>
+      <option value="auto">自動</option>
+      <option value="light">ライト</option>
+      <option value="dark">ダーク</option>
+    </select>
+  </label>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="ページの選択">
+    <a href="#start" data-tab="start">はじめに</a>
+    <a href="#table" data-tab="table">1 表で持つ</a>
+    <a href="#beyond" data-tab="beyond">2 表に収まらない記録</a>
+    <a href="#scale" data-tab="scale">3 集計と意味の検索</a>
+    <a href="#practice" data-tab="practice">選ぶ練習</a>
+    <a href="#zukan" data-tab="zukan">図鑑</a>
+  </nav>
+
+  <!-- はじめに -->
+  <section data-page="start">
+    <h2>データベースの役割</h2>
+    <p>データベースは、記録を保管し、必要なときに必要なものだけを取り出すためのソフトウェアです。保管のしかたには種類があり、種類によって、速くできる取り出し方が違います。</p>
+    <p>この教材では、架空のキャンプ用品レンタル店の記録を、6種類の持ち方で見比べます。扱う記録は、どのページでも同じ「会員」「用品」「貸出」です。プログラムの知識は要りません。</p>
+
+    <h2>種類が増えた順序</h2>
+    <p>いちばん単純な持ち方は、1枚の表です。その形では困る用途が出るたびに、別の持ち方が加わりました。加わった後も、前の持ち方は使われ続けています。</p>
+    <ol class="flow">
+      <li>
+        <p class="trouble">1枚の表に書いていくと、同じ住所を何度も書くことになる</p>
+        <p class="answer"><a href="#table">表を分けて持つ</a><span>リレーショナル型</span></p>
+      </li>
+      <li>
+        <p class="trouble">記録ごとに項目が違い、列を決められない</p>
+        <p class="answer"><a href="#beyond">1件を丸ごと持つ</a><span>ドキュメント型</span></p>
+      </li>
+      <li>
+        <p class="trouble">名前の分かっている記録を、すぐに返したい</p>
+        <p class="answer"><a href="#beyond">名前と値の組で持つ</a><span>キーバリュー型</span></p>
+      </li>
+      <li>
+        <p class="trouble">人と人のつながりを、何段もたどりたい</p>
+        <p class="answer"><a href="#beyond">つながりを持つ</a><span>グラフ型</span></p>
+      </li>
+      <li>
+        <p class="trouble">大量の記録を集計したい</p>
+        <p class="answer"><a href="#scale">列ごとにまとめて持つ</a><span>列指向型</span></p>
+      </li>
+      <li>
+        <p class="trouble">同じ言葉を含まなくても、意味の近いものを探したい</p>
+        <p class="answer"><a href="#scale">意味の近さで持つ</a><span>ベクトル型</span></p>
+      </li>
+    </ol>
+
+    <h2>進め方</h2>
+    <p>上のタブを左から順に開いてください。各ページの図は、ボタンや選択欄で操作できます。「選ぶ練習」では、記録の性質から種類を選びます。「図鑑」は6種類の一覧です。</p>
+    <p class="next"><a href="#table">1 表で持つ</a></p>
+  </section>
+
+  <!-- 1 表で持つ -->
+  <section data-page="table" hidden>
+    <h2>1枚の表</h2>
+    <p>いちばん単純な持ち方は、貸出のたびに1行を書き足していく1枚の表です。表計算ソフトのシートを1枚使うのと同じです。貸出が月に数件の店なら、この形で困りません。</p>
+    <p>困るのは、同じ会員が何度も借りたときです。その会員の住所が、借りた回数だけ表に入ります。</p>
+
+    <div class="panel">
+      <div class="control">
+        <label for="mover">引っ越した会員</label>
+        <select id="mover"></select>
+      </div>
+      <p class="result" data-out="moveResult" aria-live="polite"></p>
+      <h3>1枚の表で持つ場合</h3>
+      <div data-view="ledger"></div>
+      <p class="note">色の付いた欄が、書き直す場所です。1か所でも直し忘れると、同じ会員に2つの住所がある状態になります。</p>
+    </div>
+
+    <h2>表を分けて番号でつなぐ</h2>
+    <p>会員、用品、貸出の3枚に分けます。貸出の表には、会員と用品を番号で書きます。同じ情報を置く場所が1か所になるため、住所を直すのは会員の表の1か所で済みます。</p>
+    <div class="panel">
+      <h3>3枚に分けて持つ場合</h3>
+      <div class="trio">
+        <div data-view="members"></div>
+        <div data-view="gear"></div>
+        <div data-view="rentals"></div>
+      </div>
+      <p class="note">上の「引っ越した会員」を変えると、こちらの色も変わります。</p>
+    </div>
+    <p>この持ち方をリレーショナル型と呼びます。考え方は、1970年にIBMの研究者が論文で発表しました。それより前のデータベースは、記録を親子の形につないで持ち、取り出すにはたどる道筋をプログラムに書く必要がありました。表の形は、発表から50年以上たった今も、最も広く使われています。</p>
+    <p>表には、書き込める値の決まりを付けられます。たとえば、貸出の表の会員番号を「会員の表にある番号だけ」と決めておくと、存在しない会員への貸出は、書き込もうとしても受け付けられません。複数の人が同時に書き込んでも記録が食い違わないように、書き込みの順番を整理する働きも持っています。</p>
+
+    <h2>表どうしの突き合わせ</h2>
+    <p>3枚に分けたので、「テントを借りた会員の住所」のような問いには、1枚の表だけでは答えられません。データベースは、表どうしを番号で突き合わせて答えを作ります。問いを書くための言語がSQLです。SQLには欲しい結果を書き、表を調べる順番はデータベースが決めます。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="question">知りたいこと</label>
+        <select id="question"></select>
+      </div>
+      <div class="split">
+        <div>
+          <h3>SQLで書いた問い</h3>
+          <pre class="code" data-out="sql"></pre>
+        </div>
+        <div>
+          <h3>突き合わせの手順の例</h3>
+          <ol class="steps" data-out="steps"></ol>
+        </div>
+      </div>
+      <h3>結果</h3>
+      <div data-view="answer" aria-live="polite"></div>
+    </div>
+
+    <h2>複数の書き込みのひとまとめ</h2>
+    <p>テントを1つ貸すとき、店の記録には書き込みが2つ必要です。在庫を1つ減らすことと、貸出を1件書くことです。1つ目を書いた直後に機械が止まると、在庫だけが減り、貸出の記録がない状態になります。</p>
+    <p>リレーショナル型は、複数の書き込みをひとまとめにして扱えます。このまとまりをトランザクションと呼びます。ひとまとめにした書き込みは、全部が書かれるか、1つも書かれないかのどちらかになります。</p>
+    <div class="panel">
+      <div class="control">
+        <span id="atomic-label">2つの書き込みの扱い</span>
+        <div class="segments" role="group" aria-labelledby="atomic-label">
+          <button type="button" data-atomic="false">別々に書く</button>
+          <button type="button" data-atomic="true">ひとまとめにする</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" data-run="finish">最後まで実行する</button>
+        <button type="button" data-run="interrupt">途中で機械を止める</button>
+        <button type="button" data-run="reset">初めに戻す</button>
+      </div>
+      <div class="split">
+        <div>
+          <h3>起きたこと</h3>
+          <ol class="steps" data-out="log"></ol>
+        </div>
+        <div>
+          <h3>テントの記録</h3>
+          <dl class="readouts">
+            <div><dt>店が持っている数</dt><dd data-out="owned"></dd></div>
+            <div><dt>在庫</dt><dd data-out="stock"></dd></div>
+            <div><dt>貸出中</dt><dd data-out="lent"></dd></div>
+          </dl>
+          <p class="result" data-out="check" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <p>データベースは、これから行う変更の内容を、表とは別の場所にある変更履歴へ先に書きます。全部の変更を書き終えると、変更履歴に「確定」と記録します。機械が止まった場合は、再開時に変更履歴を読み、確定していない変更を取り消します。</p>
+    <p>支払い、在庫、予約のように、記録の食い違いが損害につながるものには、この仕組みを持つリレーショナル型を使うのが一般的です。記録の件数が数億件に増えても、項目がそろっていれば表で持てます。</p>
+
+    <h2>苦手なこと</h2>
+    <p>リレーショナル型では、記録を入れる前に表の列を決めます。上の用品の表にあるのは、どの用品にも共通する品名と料金だけです。テントの定員、ランタンの明るさのように、品物によって違う項目も記録しようとすると、項目の数だけ列を足すことになります。次のページで、その結果を確かめます。</p>
+    <p>代表的な製品はPostgreSQL、MySQL、SQLiteです。どれも無料で使えます。</p>
+    <p class="next"><a href="#beyond">2 表に収まらない記録</a></p>
+  </section>
+
+  <!-- 2 表に収まらない記録 -->
+  <section data-page="beyond" hidden>
+    <p>2000年代の後半に、利用者が数億人の規模のWebサービスが現れました。こうしたサービスでは、記録ごとに項目が違って列を決めにくい、読み書きの量が1台の機械の能力を超える、という問題が目立ちました。この時期に、表以外の形で記録を持つデータベースが相次いで公開されました。これらをまとめてNoSQLと呼びます。このページでは、そのうちの3種類を扱います。</p>
+
+    <h2>1件を丸ごと持つ</h2>
+    <p>用品には、品物ごとに違う項目があります。テントには定員、ランタンには明るさがあります。全部を1枚の表に入れると、どれかの品物が持つ項目をすべて列にする必要があり、空欄が増えます。</p>
+    <div class="panel">
+      <div class="control">
+        <span id="catalog-label">用品の持ち方</span>
+        <div class="segments" role="group" aria-labelledby="catalog-label">
+          <button type="button" data-catalog="wide">1枚の表</button>
+          <button type="button" data-catalog="documents">1件ずつの文書</button>
+        </div>
+      </div>
+      <p class="result" data-out="catalogResult" aria-live="polite"></p>
+      <div data-view="catalog"></div>
+    </div>
+    <p>1件ずつの文書で持つ形をドキュメント型と呼びます。文書の中身は、項目の名前と値の組を並べたものです。この書き方をJSONと呼びます。JSONは、ドキュメント型に限らず、プログラムどうしが記録を受け渡すときにも広く使われています。文書ごとに項目を変えられるため、新しい種類の品物が増えても、既存の文書には手を加えずに済みます。</p>
+
+    <h3>同じ情報の重複</h3>
+    <p>貸出も、1件を1つの文書にできます。会員の名前と住所、借りた用品を文書の中に入れておけば、取り出すときに突き合わせが要りません。その代わり、同じ会員の住所が複数の文書に入ります。1枚の表と同じ重複が、ここでも起こります。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="document">貸出の文書</label>
+        <select id="document"></select>
+      </div>
+      <pre class="code" data-out="document"></pre>
+      <p class="result" data-out="documentResult" aria-live="polite"></p>
+    </div>
+    <p>会員の情報を別の文書に分け、番号で参照する持ち方もできます。その場合は、取り出すときに突き合わせが必要になります。代表的な製品はMongoDBです。</p>
+
+    <h2>名前と値の組で持つ</h2>
+    <p>持ち方をさらに単純にしたものが、キーバリュー型です。記録は、名前（キー）と値（バリュー）の組だけでできています。名前を指定すると、その値が返ります。</p>
+    <div class="panel">
+      <div data-view="keyvalue"></div>
+      <div class="control">
+        <label for="key">名前を指定して取り出す</label>
+        <select id="key"></select>
+      </div>
+      <p class="result" data-out="keyResult" aria-live="polite"></p>
+      <div class="control">
+        <label for="word">値の内容から探す</label>
+        <select id="word"></select>
+      </div>
+      <p class="result" data-out="scanResult" aria-live="polite"></p>
+    </div>
+    <p>名前を指定した取り出しは1回の参照で済み、件数が増えても、かかる時間がほとんど変わりません。値の内容から探す場合は、全部の組を順に調べることになります。</p>
+    <p>向いているのは、読み書きの回数が多く、失っても元の記録から作り直せるものです。ログイン中の利用者の状態、時間のかかる計算結果の一時保存（キャッシュ）、得点の順位表などに使います。</p>
+    <p>代表的な製品はRedisです。Redisは記録を機械のメモリーに置くため、読み書きが速い代わりに、機械が止まると直前の書き込みを失うことがあります。</p>
+
+    <h2>つながりを持つ</h2>
+    <p>この店では、一緒に出かけた会員を「同行者」として記録しています。だれとだれが同行したかという関係そのものを持つ形が、グラフ型です。グラフという名前は数学の用語から来ていて、点と、点どうしを結ぶ線でできた図を指します。棒グラフや折れ線グラフとは関係がありません。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="origin">出発点の会員</label>
+        <select id="origin"></select>
+      </div>
+      <div class="control">
+        <span id="hops-label">たどる段数</span>
+        <div class="segments" role="group" aria-labelledby="hops-label">
+          <button type="button" data-hops="1">1段</button>
+          <button type="button" data-hops="2">2段</button>
+          <button type="button" data-hops="3">3段</button>
+        </div>
+      </div>
+      <svg id="graph" viewBox="0 0 360 230" role="img" aria-label="会員の同行のつながり"></svg>
+      <p class="result" data-out="graphResult" aria-live="polite"></p>
+    </div>
+    <p>同行の記録は、リレーショナル型でも「会員番号と会員番号の組」の表として持てます。その場合、1段たどるごとに表の突き合わせが1回増え、段数が増えると調べる組み合わせが急に増えます。グラフ型は、それぞれの点が自分につながる線を直接持っているため、線を順にたどるだけで済みます。</p>
+    <p>交流サービスでの知人の推薦、通販サイトでの「一緒に買われている商品」の推薦、複数の口座を経由する不正な送金の検出、乗り換え案内のような経路の探索に使われます。代表的な製品はNeo4jです。</p>
+    <p class="next"><a href="#scale">3 集計と意味の検索</a></p>
+  </section>
+
+  <!-- 3 集計と意味の検索 -->
+  <section data-page="scale" hidden>
+    <p>ここまでの4種類は、記録を1件ずつ出し入れする使い方を想定しています。このページでは、別の使い方のために作られた2種類を扱います。大量の記録を集計するための列指向型と、意味の近いものを探すためのベクトル型です。列指向型は2010年代に、ベクトル型は文章を扱うAIが普及した2020年代に、広く使われるようになりました。</p>
+
+    <h2>列ごとにまとめて持つ</h2>
+    <p>リレーショナル型の表は、1件の記録の値を続けて置いています。この置き方は、1件を出し入れするのに向いています。一方、料金の合計を出すときは、必要な値が料金だけでも、ほかの列の値も一緒に読むことになります。記録が8件なら差は分かりません。1億件になると、読む値が6億個と1億個の差になります。</p>
+    <p>同じ表を、列ごとにまとめて置くのが列指向型です。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="operation">行う処理</label>
+        <select id="operation">
+          <option value="sum">料金の合計を出す</option>
+          <option value="get">4番の貸出を1件取り出す</option>
+          <option value="add">貸出を1件追加する</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="size">貸出の件数</label>
+        <select id="size">
+          <option value="8">8件（下の図と同じ）</option>
+          <option value="1000000">100万件</option>
+          <option value="100000000">1億件</option>
+        </select>
+      </div>
+      <div class="split">
+        <div>
+          <h3>行ごとに置く</h3>
+          <div class="store rows" data-view="rowStore"></div>
+          <p class="result" data-out="rowResult" aria-live="polite"></p>
+        </div>
+        <div>
+          <h3>列ごとに置く</h3>
+          <div class="store columns" data-view="columnStore"></div>
+          <p class="result" data-out="columnResult" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="note">枠の1つが、まとめて置かれている1組です。濃い色は処理に使う値、薄い色は同じ組に入っているために一緒に読む値です。実際の製品は数千件以上をひとかたまりにして読み書きしますが、2つの持ち方の差は同じ向きに出ます。</p>
+    </div>
+    <p>「行う処理」を切り替えると、得意と苦手が入れ替わります。列ごとの置き方では、集計で読む量が減る代わりに、1件の取り出しや追加が全部の列にまたがります。このため、日々の貸出はリレーショナル型に記録し、集計するときに列指向型へ写す、という組み合わせがよく使われます。</p>
+    <p>代表的な製品はBigQueryとDuckDBです。BigQueryは、Googleのデータセンターで動くクラウドのサービスです。DuckDBは、自分のパソコンに入れて使う無料のソフトウェアです。どちらにも、SQLで問い合わせます。</p>
+
+    <h2>意味の近さで持つ</h2>
+    <p>店のサイトの検索欄に、利用者が「寒い夜でも暖かく眠りたい」と入力したとします。ここまでの5種類は、基本的に、記録の中に同じ文字の並びがあるかどうかで探します。この文を含む品名も説明もないため、結果は0件です。寝袋や断熱マットを薦めるには、文の意味を扱う必要があります。</p>
+    <p>ベクトル型は、意味の近さで探します。文章を扱うAIには、文章を数百個から数千個の数の組に置き換える働きがあります。この数の組をベクトルと呼びます。意味の近い文章どうしは、ベクトルも近い値になります。用品の説明と利用者の質問を同じAIでベクトルに置き換え、質問に近い順に用品を返します。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="search">質問</label>
+        <select id="search"></select>
+      </div>
+      <div class="split">
+        <div>
+          <svg id="map" viewBox="0 0 360 300" role="img" aria-label="意味の近さを平面に置いた図"></svg>
+          <p class="note">1つのベクトルが持つ数を2個に減らし、平面の位置として描いた模型です。位置は、用途の似た用品が近くなるように手で置きました。縦と横の軸に、決まった意味はありません。</p>
+        </div>
+        <div>
+          <h3>意味の近さで探した結果（近い順に3件）</h3>
+          <ol class="hits" data-out="nearResult" aria-live="polite"></ol>
+          <h3>文字の一致で探した結果</h3>
+          <p class="result" data-out="wordResult" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <p>質問を「テント」に切り替えてください。意味の近さで探した結果には、テントのほかにタープとランタンが入ります。ベクトル型は、質問に近い順に、決めた件数の記録を返します。そのため、3件目のランタンのように、質問から遠いものも結果に入ります。</p>
+    <p>このため、候補を探す処理にベクトル型を使い、選ばれた用品の予約や在庫の変更は、番号で1件を特定できるリレーショナル型で行う、という分担が一般的です。</p>
+    <p>ベクトル型の代表的な用途は、文章を生成するAIに、社内の規程や製品の説明書を参照させる仕組みです。利用者の質問に近い文書をベクトル型のデータベースで探し、見つかった文書を質問と一緒にAIへ渡します。この方法は、検索拡張生成（RAG）と呼ばれます。</p>
+
+    <h2>複数の持ち方を備えた製品</h2>
+    <p>1つの製品が、複数の持ち方を備えていることもあります。リレーショナル型のPostgreSQLは、JSONの文書を表の列に入れられます。拡張機能のpgvectorを加えると、ベクトルも扱えます。記録が会員、用品、貸出のような表に収まるうちは、リレーショナル型の製品1つで始められます。列指向型やベクトル型の製品は、集計の遅さや検索の必要が実際に出てから足せます。</p>
+    <p class="next"><a href="#practice">選ぶ練習</a></p>
+  </section>
+
+  <!-- 選ぶ練習 -->
+  <section data-page="practice" hidden>
+    <h2>性質から種類を選ぶ練習</h2>
+    <p>記録の性質を読み、最も合う種類を選んでください。全部で<span data-out="quizTotal"></span>問です。</p>
+    <div class="panel quiz">
+      <p class="progress" data-out="quizProgress"></p>
+      <p class="scenario" data-out="quizText"></p>
+      <div class="choices" data-view="choices"></div>
+      <div data-out="quizFeedback" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" class="primary" data-quiz="next" hidden>次の問題</button>
+        <button type="button" data-quiz="restart" hidden>最初からやり直す</button>
+      </div>
+    </div>
+
+    <h2>要件を伝える文</h2>
+    <p>アプリの開発をAIや開発者に頼むときに、データベースの製品名を自分で決める必要はありません。記録の性質を伝えれば、相手が種類と製品を選べます。下の欄で、自分の記録に当てはまる性質を選ぶと、伝える文ができます。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="brief-name">記録の名前</label>
+        <input type="text" id="brief-name" value="予約と支払い" maxlength="40" autocomplete="off">
+      </div>
+      <fieldset class="traits">
+        <legend>当てはまる性質</legend>
+        <div data-view="traits"></div>
+      </fieldset>
+      <h3>伝える文</h3>
+      <textarea id="brief-text" rows="6" readonly aria-live="polite"></textarea>
+      <div class="actions">
+        <button type="button" data-brief="copy">文をコピーする</button>
+        <span class="note" data-out="copyResult" aria-live="polite"></span>
+      </div>
+      <p class="result" data-out="briefKinds"></p>
+    </div>
+    <p>性質が違う記録は、名前を変えて別々に文を作ってください。予約と問い合わせのように、1つのアプリが性質の違う記録を持つ場合は、複数の種類を組み合わせます。</p>
+    <p class="next"><a href="#zukan">図鑑</a></p>
+  </section>
+
+  <!-- 図鑑 -->
+  <section data-page="zukan" hidden>
+    <h2>6種類の一覧</h2>
+    <p>製品の名前は代表的なものです。製品の多くは、ほかの種類の持ち方も一部取り込んでいます。</p>
+    <div class="cards" data-view="kinds"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>入力した内容は外部に送信しません。この端末にも保存しません。</p>
+  <p><a href="/">Shiki Tools</a></p>
+</footer>
+</body>
+</html>
