@@ -4,11 +4,15 @@ import { GROUPS, TOPICS } from '../js/topics/index.js';
 import { CHANNELS, VIDEOS, videosOf, videoUrl } from '../js/videos.js';
 import { buildIndex, fold, plainText, search, sections } from '../js/search.js';
 import { parseChecked, serializeChecked, VERSION } from '../js/checklist.js';
+import { hashOf, parseHash } from '../js/route.js';
 import { turnRadius } from '../js/turn.js';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 /** 画面の枠と、トピックの末尾に足す見出しが使う id。本文では使えない。 */
 const RESERVED_IDS = new Set(['view', 'side', 'q', 'ref-videos', 'ref-sources']);
+const PAGE_IDS = [...TOPICS.map((topic) => topic.id), 'videos'];
+/** 確認版を置くサービスが、# の後ろの名前として予約している語。 */
+const RESERVED_PAGES = /^(settings|sidebar|customize|upgrade|downloads|comment-.*)$/;
 const idsIn = (body) => [...body.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]);
 const anchorsOf = (topic) => sections(topic.body).map((part) => part.anchor).filter(Boolean);
 
@@ -34,6 +38,16 @@ test('トピックの id は重複せず、URL に使える文字だけででき
   for (const id of ids) {
     assert.match(id, ID);
     assert.notEqual(id, 'videos', 'videos は動画と出典のページが使う');
+    assert.doesNotMatch(id, RESERVED_PAGES);
+  }
+});
+
+test('どのトピックのどの見出しも、# の後ろの文字列から元のページと見出しに戻せる', () => {
+  for (const topic of TOPICS) {
+    assert.deepEqual(parseHash(hashOf(topic.id), PAGE_IDS), { page: topic.id, anchor: '' });
+    for (const anchor of [...anchorsOf(topic), 'ref-videos', 'ref-sources']) {
+      assert.deepEqual(parseHash(hashOf(topic.id, anchor), PAGE_IDS), { page: topic.id, anchor }, `${topic.id} ${anchor}`);
+    }
   }
 });
 
@@ -63,12 +77,11 @@ for (const topic of TOPICS) {
   test(`${topic.id}：本文のリンクは、実在するトピックと見出しを指す`, () => {
     const links = [...topic.body.matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
     for (const link of links) {
-      assert.ok(link.startsWith('#'), `${link}：外部のリンクは sources に書く`);
-      const [page, anchor] = link.slice(1).split('/');
-      if (page === 'videos' && !anchor) continue;
-      const target = TOPICS.find((item) => item.id === page);
-      assert.ok(target, `${link}：トピックがない`);
-      if (anchor) assert.ok(anchorsOf(target).includes(anchor), `${link}：見出しがない`);
+      assert.match(link, /^#[a-z0-9-]+$/, `${link}：外部のリンクは sources に書く`);
+      const { page, anchor } = parseHash(link.slice(1), PAGE_IDS);
+      assert.ok(page, `${link}：トピックがない`);
+      if (page === 'videos') assert.equal(anchor, '', link);
+      else if (anchor) assert.ok(anchorsOf(TOPICS.find((item) => item.id === page)).includes(anchor), `${link}：見出しがない`);
     }
   });
 
@@ -86,6 +99,27 @@ for (const topic of TOPICS) {
     }
   });
 }
+
+/* # の後ろの文字列 */
+
+test('# の後ろの文字列を、ページと見出しに分ける', () => {
+  const pages = ['care', 'first', 'first-day', 'videos'];
+  assert.deepEqual(parseHash('care', pages), { page: 'care', anchor: '' });
+  assert.deepEqual(parseHash('care-dirt', pages), { page: 'care', anchor: 'dirt' });
+  assert.deepEqual(parseHash('care-turn-size', pages), { page: 'care', anchor: 'turn-size' });
+  assert.deepEqual(parseHash('first-day', pages), { page: 'first-day', anchor: '' }, 'ハイフンを含む ID を先に照合する');
+  assert.deepEqual(parseHash('first-day-lift', pages), { page: 'first-day', anchor: 'lift' });
+  assert.deepEqual(parseHash('first-flat', pages), { page: 'first', anchor: 'flat' });
+  for (const hash of ['', 'unknown', 'carefree', 'care/dirt', '-care']) {
+    assert.equal(parseHash(hash, pages).page, '', hash);
+  }
+});
+
+test('# の後ろの文字列は、英数字とハイフンだけでできている', () => {
+  assert.equal(hashOf('care'), 'care');
+  assert.equal(hashOf('care', 'dirt'), 'care-dirt');
+  for (const topic of TOPICS) for (const anchor of anchorsOf(topic)) assert.match(hashOf(topic.id, anchor), /^[a-z0-9-]+$/);
+});
 
 /* 画面の処理が前提にしている要素 */
 

@@ -64,7 +64,7 @@ export default {
     <tr><th>フレックス</th><td>板の硬さ。縦の曲げと、ねじれの2種類</td><td>柔らかいと扱いやすい。体重が推奨より軽いと、同じ板でも硬く感じる</td></tr>
   </tbody>
 </table></div>
-<p>サイドカーブとターンの大きさの関係は、<a href="#carving/turn-size">カービングのターンの大きさ</a>で試せます。</p>
+<p>サイドカーブとターンの大きさの関係は、<a href="#carving-turn-size">カービングのターンの大きさ</a>で試せます。</p>
 
 <h2 id="length">長さ</h2>
 <div class="scroll"><table class="wide">
@@ -84,7 +84,7 @@ export default {
   <li>ウエスト幅が26 cm前後の、幅の広い板（ワイド）を選ぶ。</li>
   <li>ビンディングの角度を、進行方向へ増やす。</li>
 </ul>
-<p>確認の方法は<a href="#setup/boots">セッティングのブーツの位置</a>にあります。</p>
+<p>確認の方法は<a href="#setup-boots">セッティングのブーツの位置</a>にあります。</p>
 
 <h2 id="first">最初の1本</h2>
 <ul>
@@ -102,7 +102,7 @@ export default {
     <tr><th>エクストルード</th><td>価格が安く、手入れが簡単。傷が付きやすく、滑りは劣る</td></tr>
   </tbody>
 </table></div>
-<p>＆ SNOWの記事の説明です。同じ記事は、板の価格の差が、滑走面の素材と、芯材や補強材の違いで生じると説明しています。滑走面の素材は、買った後に変えられません。ワックスの選び方は<a href="#tune/types">ワックスとチューンナップ</a>にあります。</p>
+<p>＆ SNOWの記事の説明です。同じ記事は、板の価格の差が、滑走面の素材と、芯材や補強材の違いで生じると説明しています。滑走面の素材は、買った後に変えられません。ワックスの選び方は<a href="#tune-types">ワックスとチューンナップ</a>にあります。</p>
 `,
   sources: [
     { title: 'Burton：Understanding Snowboard Measurements', url: 'https://www.burton.com/en-us/blogs/the-burton-blog/snowboard-measurements', note: 'カタログの数値' },

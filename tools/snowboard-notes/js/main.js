@@ -2,13 +2,14 @@
  * 画面の組み立て。開くページは URL の # の後ろで決める。
  *   空            目次
  *   care          トピック
- *   care/storage  トピックの中の見出し
+ *   care-storage  トピックの中の見出し
  *   videos        動画と出典の一覧
  */
 import { GROUPS, TOPICS } from './topics/index.js';
 import { CHANNELS, videosOf, videoUrl } from './videos.js';
 import { buildIndex, search, sections } from './search.js';
 import { parseChecked, serializeChecked } from './checklist.js';
+import { hashOf, parseHash } from './route.js';
 import { turnRadius } from './turn.js';
 
 const TOOL = 'スノーボードノート';
@@ -16,6 +17,7 @@ const RESULT_LIMIT = 30;
 const view = document.querySelector('#view');
 const side = document.querySelector('#side');
 const index = buildIndex(TOPICS, videosOf);
+const PAGE_IDS = [...TOPICS.map((topic) => topic.id), 'videos'];
 
 /** 要素を作る。props の text は文字として、html は HTML として入れ、ほかは属性にする。 */
 function h(tag, props = {}, ...children) {
@@ -68,7 +70,7 @@ let query = '';
 
 const resultItem = (hit) =>
   h('li', {},
-    h('a', { href: `#${hit.topic}${hit.anchor ? `/${hit.anchor}` : ''}` },
+    h('a', { href: `#${hashOf(hit.topic, hit.anchor)}` },
       h('b', { text: hit.heading ? `${hit.title}／${hit.heading}` : hit.title }),
       h('span', { text: hit.snippet }),
     ),
@@ -137,7 +139,7 @@ function renderTopic(topic) {
       h('p', { class: 'lead', text: topic.summary }),
       parts.length >= 4 &&
         h('nav', { class: 'contents', 'aria-label': 'このトピックの内容' },
-          h('ol', {}, contents.map(([anchor, heading]) => h('li', {}, h('a', { href: `#${topic.id}/${anchor}`, text: heading })))),
+          h('ol', {}, contents.map(([anchor, heading]) => h('li', {}, h('a', { href: `#${hashOf(topic.id, anchor)}`, text: heading })))),
         ),
       h('div', { class: 'prose', html: topic.body }),
       videos.length > 0 && [
@@ -266,8 +268,7 @@ function bindChecklist() {
 
 function readHash() {
   try {
-    const [page = '', anchor = ''] = decodeURIComponent(location.hash.slice(1)).split('/');
-    return { page, anchor };
+    return parseHash(decodeURIComponent(location.hash.slice(1)), PAGE_IDS);
   } catch {
     return { page: '', anchor: '' };
   }

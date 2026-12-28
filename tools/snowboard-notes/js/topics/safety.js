@@ -41,7 +41,7 @@ export default {
   <li>板に流れ止め（リーシュコード）を着ける。</li>
   <li>ヘルメットか帽子をかぶる。</li>
 </ul>
-<p>深雪、リフト、スノーパークについての内容は、<a href="#terrain/powder">斜面と雪質の新雪</a>、<a href="#firstday/lift">はじめての日のリフトの乗り降り</a>、<a href="#park/rules">キッカーとパークの決まり</a>にあります。</p>
+<p>深雪、リフト、スノーパークについての内容は、<a href="#terrain-powder">斜面と雪質の新雪</a>、<a href="#firstday-lift">はじめての日のリフトの乗り降り</a>、<a href="#park-rules">キッカーとパークの決まり</a>にあります。</p>
 
 <h2 id="stop">止まる場所</h2>
 <ul>
@@ -61,7 +61,7 @@ export default {
   <li>けがの場所は、肩を含む腕と手が69.8%を占める。</li>
   <li>自分で転んだ場合の頭のけがは10.9%で、スキー（5.9%）の約2倍である。</li>
 </ul>
-<p>病院グループMass General Brighamの解説では、手首のけががスノーボードのけがの20〜40%を占め、けがの15〜25%が初めて滑った日に起きています。手を突かない転び方は<a href="#firstday/fall">はじめての日の転び方</a>、保護具は<a href="#wear/protect">ウェアと小物の保護具</a>にあります。</p>
+<p>病院グループMass General Brighamの解説では、手首のけががスノーボードのけがの20〜40%を占め、けがの15〜25%が初めて滑った日に起きています。手を突かない転び方は<a href="#firstday-fall">はじめての日の転び方</a>、保護具は<a href="#wear-protect">ウェアと小物の保護具</a>にあります。</p>
 
 <h2 id="accident">事故のときの行動</h2>
 <ol>
@@ -76,7 +76,7 @@ export default {
 <p>消費者庁の注意喚起は、スキー場に行く前に保険への加入を検討するよう勧めています。自分のけがの治療費と、ほかの人にけがをさせた場合の賠償の両方を確認します。同じ注意喚起は、睡眠不足と飲酒の状態で滑らないことも呼びかけています。</p>
 
 <h2 id="gear">用具の点検</h2>
-<p>消費者庁の注意喚起は、用具を安全に使える目安を、素材と使用頻度で変わるとしたうえで、製造から5年程度としています。中古の板が滑り始めて約30分で壊れた事例も挙げています（<a href="#buying/used">道具の買い方の中古</a>）。滑る前の確認は<a href="#care/when">メンテナンスの時期ごとの作業</a>にあります。</p>
+<p>消費者庁の注意喚起は、用具を安全に使える目安を、素材と使用頻度で変わるとしたうえで、製造から5年程度としています。中古の板が滑り始めて約30分で壊れた事例も挙げています（<a href="#buying-used">道具の買い方の中古</a>）。滑る前の確認は<a href="#care-when">メンテナンスの時期ごとの作業</a>にあります。</p>
 `,
   sources: [
     { title: 'FIS：10 FIS Rules for the Conduct of Skiers and Snowboarders', url: 'https://assets.fis-ski.com/image/upload/fis-prod/assets/10_FIS_Rules.pdf' },

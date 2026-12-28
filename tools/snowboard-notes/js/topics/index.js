@@ -1,7 +1,7 @@
 /**
  * トピックの一覧。画面の目次、左の一覧、前後のリンクは、ここに並べた順になる。
  * トピックは { id, title, summary, body, sources } を持つ。id は URL に使うため、公開後は変えない。
- * body の h2 には id を付ける。ほかのトピックからは #トピックのid/見出しのid でリンクする。
+ * body の h2 には id を付ける。ほかのトピックからは #トピックのid-見出しのid でリンクする。
  */
 import posture from './posture.js';
 import turns from './turns.js';

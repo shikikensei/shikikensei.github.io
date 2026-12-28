@@ -26,7 +26,7 @@ export default {
 <ul>
   <li>後ろ足は、親指の付け根とかかとの2点で踏む。つま先を上げない。</li>
   <li>前足は、かかとで踏んで板をねじり、板の前半分のエッジを先に立てる。</li>
-  <li>胸を進行方向へ向ける（<a href="#posture/direction">基本姿勢</a>）。</li>
+  <li>胸を進行方向へ向ける（<a href="#posture-direction">基本姿勢</a>）。</li>
 </ul>
 
 <h2 id="setup">設定で変えられること</h2>
@@ -38,14 +38,14 @@ export default {
     <tr><th>ブーツのはみ出し</th><td>板を傾けたときにかかとが雪に当たると、エッジが浮いて板が流れる</td><td>つま先側とかかと側のはみ出しをそろえる</td></tr>
   </tbody>
 </table></div>
-<p>調整の手順は<a href="#setup/highback">セッティングのハイバック</a>と<a href="#setup/boots">ブーツの位置</a>にあります。</p>
+<p>調整の手順は<a href="#setup-highback">セッティングのハイバック</a>と<a href="#setup-boots">ブーツの位置</a>にあります。</p>
 
 <h2 id="practice">練習</h2>
 <p>スノボー先生の動画は、室内でクッションを使い、かかと側へ傾けた姿勢を確かめる練習を紹介しています。雪の上では次の順に進めます。</p>
 <ol>
   <li>緩斜面をかかと側のエッジで横切り、止まって跡を見る。</li>
   <li>跡が細い線になるまで、姿勢と足裏の使い方を1つずつ変えて試す。</li>
-  <li>つま先側からの切り替えをつなぐ（<a href="#carving/practice">カービングの練習の順序</a>）。</li>
+  <li>つま先側からの切り替えをつなぐ（<a href="#carving-practice">カービングの練習の順序</a>）。</li>
 </ol>
 `,
   sources: [
