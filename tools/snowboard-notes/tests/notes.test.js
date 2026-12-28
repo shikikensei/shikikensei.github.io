@@ -11,7 +11,7 @@ const ID = /^[a-z][a-z0-9-]*$/;
 /** 画面の枠と、トピックの末尾に足す見出しが使う id。本文では使えない。 */
 const RESERVED_IDS = new Set(['view', 'side', 'q', 'ref-videos', 'ref-sources']);
 const PAGE_IDS = [...TOPICS.map((topic) => topic.id), 'videos'];
-/** 確認版を置くサービスが、# の後ろの名前として予約している語。 */
+/** 公開前の確認用にページを置くサービス（claude.ai の Artifact）が、# の後ろの名前として予約している語。 */
 const RESERVED_PAGES = /^(settings|sidebar|customize|upgrade|downloads|comment-.*)$/;
 const idsIn = (body) => [...body.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]);
 const anchorsOf = (topic) => sections(topic.body).map((part) => part.anchor).filter(Boolean);
