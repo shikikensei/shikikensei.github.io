@@ -62,11 +62,12 @@
     gap: 48px;
   }
 
+  /* 高さは、ページの先頭でも一覧の下端が画面に収まるように、上の見出しの分だけ画面より低くする。 */
   .side {
     position: sticky;
     top: 0;
     display: block;
-    max-height: 100vh;
+    max-height: calc(100vh - 64px);
     overflow-y: auto;
     padding-block: 12px 24px;
     font-size: 14px;
