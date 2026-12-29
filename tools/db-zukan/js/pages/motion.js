@@ -1,7 +1,8 @@
-/** 動画の選択と再生。開く動画は URL の # の後ろで決める。 */
-import { clips } from './clips/all.js';
-import { node, VIEW } from './draw.js';
-import { clock, schedule, stepAt } from './timeline.js';
+/** 「動画」のページ。動画の選択と再生。 */
+import { clips, GROUPS } from '../motion/clips/all.js';
+import { node, VIEW } from '../motion/draw.js';
+import { clock, schedule, stepAt } from '../motion/timeline.js';
+import { h } from '../dom.js';
 
 const one = (name) => document.querySelector(`[data-ui="${name}"]`);
 const [list, picture, stage, title, term, stepName, caption, toggle, seek, time, speed, chapters, notes, back, forward, next, ending] =
@@ -15,20 +16,13 @@ let position = 0;
 let playing = false;
 let shown = -1;
 let previous = null;
+let active = false;
 
-const make = (tag, text, attributes = {}) => {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  return element;
-};
-
-clips.forEach((item, i) => {
-  const link = make('a', '', { href: `#${item.id}` });
-  link.append(make('b', `${i + 1}`), make('span', item.title), make('small', item.term));
-  const entry = make('li', '');
-  entry.append(link);
-  list.append(entry);
+const links = GROUPS.flatMap((group) => {
+  const entries = group.clips.map((item) =>
+    h('li', {}, h('a', { href: `#motion-${item.id}` }, h('span', { text: item.title }), h('small', { text: item.term }))));
+  list.append(h('li', { class: 'group-name', text: group.name }), ...entries);
+  return entries.map((entry) => entry.firstChild);
 });
 
 function draw() {
@@ -94,9 +88,8 @@ function moveStep(direction) {
   else jump(position - plan.starts[step] > 1 ? plan.starts[step] : plan.starts[Math.max(0, step - 1)]);
 }
 
-function open() {
-  const requested = location.hash.slice(1);
-  const index = Math.max(0, clips.findIndex(({ id }) => id === requested));
+function open(id) {
+  const index = Math.max(0, clips.findIndex((item) => item.id === id));
   clip = clips[index];
   plan = schedule(clip.steps);
   title.textContent = clip.title;
@@ -105,26 +98,23 @@ function open() {
   const svg = node(picture, 'svg', { viewBox: `0 0 ${VIEW.width} ${VIEW.height}`, 'aria-hidden': 'true' });
   render = clip.build(svg);
   chapters.replaceChildren(...clip.steps.map((step, i) => {
-    const entry = make('li', '');
-    const button = make('button', '', { type: 'button' });
-    button.append(make('b', step.name), make('span', step.text));
+    const button = h('button', { type: 'button' }, h('b', { text: step.name }), h('span', { text: step.text }));
     button.addEventListener('click', () => {
       jump(plan.starts[i]);
       if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start' });
     });
-    entry.append(button);
-    return entry;
+    return h('li', {}, button);
   }));
-  notes.replaceChildren(...clip.notes.map((text) => make('li', text)));
+  notes.replaceChildren(...clip.notes.map((text) => h('li', { text })));
   seek.max = plan.duration;
-  const following = clips[(index + 1) % clips.length];
-  next.href = `#${following.id}`;
-  next.textContent = index + 1 < clips.length ? `次へ：${following.title}` : `最初へ：${following.title}`;
-  [...list.children].forEach((item, i) => {
-    if (i === index) item.firstChild.setAttribute('aria-current', 'page');
-    else item.firstChild.removeAttribute('aria-current');
+  const following = clips[index + 1];
+  next.href = following ? `#motion-${following.id}` : '#practice';
+  next.textContent = `次へ：${following ? following.title : '選ぶ練習'}`;
+  links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
   });
-  const current = list.children[index];
+  const current = links[index].parentElement;
   list.scrollLeft = current.offsetLeft - (list.clientWidth - current.clientWidth) / 2;
   position = 0;
   shown = -1;
@@ -139,16 +129,17 @@ forward.addEventListener('click', () => moveStep(1));
 seek.addEventListener('input', () => jump(Number(seek.value)));
 one('again').addEventListener('click', togglePlay);
 addEventListener('keydown', (event) => {
-  if (event.target.closest('a, button, input, select') || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!active || event.target.closest('a, button, input, select') || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === ' ') togglePlay();
   else if (event.key === 'ArrowLeft') moveStep(-1);
   else if (event.key === 'ArrowRight') moveStep(1);
   else return;
   event.preventDefault();
 });
-addEventListener('hashchange', () => {
-  open();
-  /* 縦に短い画面でも説明まで見えるように、動画の選択欄を画面の上端に合わせる。 */
-  list.scrollIntoView({ block: 'start' });
-});
-open();
+
+/** ページを開いたときに動画を始め、ほかのページへ移ったときに止める。id は動画のID。 */
+export function showMotionPage(visible, id) {
+  active = visible;
+  if (visible) open(id);
+  else if (clip) setPlaying(false);
+}

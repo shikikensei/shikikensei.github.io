@@ -15,17 +15,17 @@ export default {
   title: '壊れたディスクからの回復',
   term: 'ロールフォワード',
   steps: [
-    { name: 'バックアップを取る', sec: 6, text: '深夜2時に、4つの在庫の写しを別の場所に保存しました。この写しがバックアップです。' },
-    { name: '変更をログに残す', sec: 11, text: `営業中の変更は、先にログに書き、それからデータベースに反映します。${open.id}番の変更は、まだ確定していません。` },
-    { name: 'ディスクの故障', sec: 5, text: 'データベースのディスクが壊れ、中身が読めなくなりました。バックアップとログは、別の場所にあるので残っています。' },
+    { name: 'バックアップを取る', sec: 6, text: '深夜2時に、4種類の在庫の写しを別の場所に保存しました。この写しがバックアップです。' },
+    { name: '変更を履歴に残す', sec: 11, text: `昼間に貸すたびに、変更を先に変更履歴（ログ）に書き、それから反映します。${open.id}番の変更は、まだ確定していません。` },
+    { name: 'ディスクの故障', sec: 6, text: 'データベースのディスクが壊れ、中身が読めなくなりました。バックアップと変更履歴は、別の場所にあるので残っています。' },
     { name: 'バックアップを戻す', sec: 6, text: '新しいディスクに、バックアップを書き戻します。これがリストアです。値は深夜2時のもので、昼間の変更は入っていません。' },
-    { name: 'ログの変更をやり直す', sec: 10, text: `ログに残った確定済みの変更を、古い順に反映します。これがロールフォワードです。未確定の${open.id}番は反映しません。` },
-    { name: '故障の直前に戻る', sec: 7, text: '4つの在庫が、故障の直前に確定していた値と一致しました。失われたのは、確定していなかった変更だけです。' },
+    { name: '履歴の変更をやり直す', sec: 10, text: `変更履歴に残った確定済みの変更を、古い順に反映します。これがロールフォワードです。未確定の${open.id}番は反映しません。` },
+    { name: '故障の直前に戻る', sec: 7, text: '4種類の在庫が、故障の直前に確定していた値と一致しました。失われたのは、確定していなかった変更だけです。' },
   ],
   notes: [
-    'ログをデータベースと同じディスクだけに置くと、一緒に壊れることがあります。ログも別の場所に保存しておく必要があります。',
-    '機械が止まっただけでディスクが無事なら、バックアップは使いません。ディスクに残ったデータとログから、確定済みの変更をやり直し、未確定の変更を取り消します。',
-    '図では、変更1件を1つのトランザクションとし、未確定の変更は反映しない形で示しました。製品によっては、ログをすべて反映してから未確定の変更を取り消します。',
+    '変更履歴をデータベースと同じディスクだけに置くと、一緒に壊れることがあります。変更履歴も別の場所に保存しておく必要があります。',
+    '機械が止まっただけでディスクが無事なら、バックアップは使いません。ディスクに残ったデータと変更履歴から、確定済みの変更をやり直し、未確定の変更を取り消します。',
+    '図では、変更1件を1つのトランザクションとし、未確定の変更は反映しない形で示しました。製品によっては、変更履歴をすべて反映してから未確定の変更を取り消します。',
   ],
   build(svg) {
     const panel = (x, title) => {
@@ -41,15 +41,14 @@ export default {
     const disk = panel(14, 'データベース');
     const backup = panel(196, 'バックアップ');
     const time = label(svg, { x: 180, y: 196, size: 17 });
-    label(svg, { x: 14, y: 218, text: 'ログ（変更の記録）', size: 13, anchor: 'start', tone: 'muted' });
+    label(svg, { x: 14, y: 218, text: '変更履歴（ログ）', size: 13, anchor: 'start', tone: 'muted' });
     const entries = log.map((entry, i) => {
       const box = group(svg);
       box.element.setAttribute('class', 'entry');
-      const from = applyLog(initialStock, log, i)[entry.key];
       const card = tile(box.element, { x: entryX(i), y: 226, w: 66, h: 84 });
       label(box.element, { x: entryX(i) + 33, y: 244, text: `${entry.id}番`, size: 13, tone: 'muted' });
       label(box.element, { x: entryX(i) + 33, y: 264, text: entry.key, size: 14 });
-      label(box.element, { x: entryX(i) + 33, y: 283, text: `${from}→${entry.value}`, size: 14 });
+      label(box.element, { x: entryX(i) + 33, y: 283, text: `${entry.before}→${entry.value}`, size: 14 });
       const mark = label(box.element, { x: entryX(i) + 33, y: 302, text: entry.committed ? '確定' : '未確定', size: 13, tone: entry.committed ? 'good' : 'bad' });
       return { box, card, mark };
     });

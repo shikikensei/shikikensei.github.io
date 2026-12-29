@@ -1,6 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as model from '../js/model.js';
+import { companions } from '../js/data.js';
+import { reach, receiveRental } from '../js/operations.js';
+import * as model from '../js/motion/model.js';
 
 describe('索引', () => {
   const { rows, perPage, fanout, target } = model.TABLE;
@@ -28,38 +30,39 @@ describe('索引', () => {
 });
 
 describe('結合', () => {
-  const boxes = model.buildBoxes(model.products);
+  const boxes = model.buildBoxes(model.joinGear);
 
-  test('どの商品も1つの箱だけに入り、2つ入る箱がある', () => {
-    assert.equal(boxes.flat().length, model.products.length);
+  test('どの用品も1つの箱だけに入り、2つ入る箱がある', () => {
+    assert.equal(boxes.flat().length, model.joinGear.length);
     assert.ok(boxes.some((items) => items.length > 1));
+    assert.ok(boxes.every((items) => items.length <= 2), '図の箱には2つまでしか描けない');
   });
 
   test('箱を使った結果は、全部の組を比べた結果と一致する', () => {
-    const byBox = model.probe(model.orders, boxes).map(({ match }) => match);
-    const byAll = model.orders.map((order) => model.products.find((item) => item.id === order.product));
+    const byBox = model.probe(model.joinRentals, boxes).map(({ match }) => match);
+    const byAll = model.joinRentals.map((rental) => model.joinGear.find((item) => item.id === rental.gearId));
     assert.deepEqual(byBox, byAll);
     assert.ok(byBox.every(Boolean));
   });
 });
 
 describe('トランザクション', () => {
-  const before = model.total(model.accounts);
-
-  test('1回目の書き込みだけでは合計が減り、両方書くと元の合計になる', () => {
-    assert.equal(model.total(model.transfer(1)), before - model.AMOUNT);
-    assert.equal(model.total(model.transfer(2)), before);
-  });
-
-  test('取り消すと最初の残高に戻る', () => {
-    assert.deepEqual(model.transfer(1, { rollback: true }), model.accounts);
+  test('表のページの操作と同じ結果になる', () => {
+    for (const [done, rollback, options] of [
+      [1, false, { atomic: false, interrupted: true }],
+      [1, true, { atomic: true, interrupted: true }],
+      [2, false, { atomic: true, interrupted: false }],
+    ]) {
+      const { stock, lent } = receiveRental(model.tent, options);
+      assert.deepEqual(model.lend(done, { rollback }), { stock, lent });
+    }
   });
 });
 
 describe('同時の書き込み', () => {
   test('重なると1個分の変更が失われ、順番に行うと2個分減る', () => {
-    assert.equal(model.runRegisters(model.OVERLAPPED).at(-1).stock, model.STOCK - 1);
-    assert.equal(model.runRegisters(model.LOCKED).at(-1).stock, model.STOCK - 2);
+    assert.equal(model.runCounters(model.OVERLAPPED).at(-1).stock, model.LANTERNS - 1);
+    assert.equal(model.runCounters(model.LOCKED).at(-1).stock, model.LANTERNS - 2);
   });
 });
 
@@ -76,10 +79,25 @@ describe('デッドロック', () => {
 describe('障害からの回復', () => {
   test('バックアップに確定済みの変更だけを反映する', () => {
     const recovered = model.applyLog(model.initialStock, model.log, model.log.length, { recovery: true });
-    assert.deepEqual(recovered, { 豆: 15, 牛乳: 8, 卵: 24, 紅茶: 11 });
+    assert.deepEqual(recovered, { テント: 1, タープ: 3, 寝袋: 3, ランタン: 3 });
   });
 
   test('故障の前のデータベースには、未確定の変更も入っている', () => {
-    assert.equal(model.applyLog(model.initialStock, model.log, model.log.length).牛乳, 5);
+    assert.equal(model.applyLog(model.initialStock, model.log, model.log.length).タープ, 2);
+  });
+});
+
+describe('キーバリュー型', () => {
+  test('同じ名前は同じ棚になり、図の10件は別々の棚に入る', () => {
+    assert.equal(model.shelfOf('在庫:テント'), model.shelfOf('在庫:テント'));
+    const shelves = model.stockEntries.map(({ shelf }) => shelf);
+    assert.equal(new Set(shelves).size, shelves.length);
+    assert.ok(shelves.every((shelf) => shelf >= 1 && shelf <= model.SHELVES));
+  });
+});
+
+describe('グラフ型', () => {
+  test('段ごとに、その段の会員が持つ線だけを調べる', () => {
+    assert.deepEqual(model.edgesPerHop(companions, reach(companions, 1, 3), 3), [2, 4, 4]);
   });
 });

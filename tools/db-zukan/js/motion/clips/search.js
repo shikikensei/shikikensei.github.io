@@ -16,7 +16,7 @@ export default {
   title: '索引で探す',
   term: 'インデックス',
   steps: [
-    { name: '探したい記録', sec: 7, text: `会員番号${target}の記録を探します。${rows}件の記録は${perPage}件ずつ${scanned}ページに入っていて、番号順には並んでいません。` },
+    { name: '探したい記録', sec: 7, text: `会員が${rows}人に増えた店で、会員${target}番を探します。記録は${perPage}人分ずつ${scanned}ページに入り、番号順には並んでいません。` },
     { name: '端から順に読む', sec: 8, text: `索引がないと、最初のページから順に読みます。${target}番が1件だけとは限らないので、最後のページまで読みます。` },
     { name: '索引を作る', sec: 8, text: '索引は、番号を小さい順に並べ、記録のあるページの位置を添えた一覧です。範囲ごとに分け、その上に見出しの段を置きます。' },
     { name: '索引をたどる', sec: 8, text: `見出しから${target}を含む範囲を選び、その中で${target}を見つけます。添えてある位置のページを開くと、記録に着きます。` },
@@ -24,6 +24,7 @@ export default {
     { name: '記録が増えたとき', sec: 8, text: '端から読む量は、記録の数に比例して増えます。索引は段が少し増えるだけなので、読む量がほとんど増えません。' },
   ],
   notes: [
+    'ページは、データベースが一度に読み書きする単位です。',
     '記録を追加、変更、削除するときは、索引も書き直します。索引を増やすほど検索は速くなり、書き込みは遅くなります。',
     `図では、1ページに記録が${perPage}件、索引の見出しが${fanout}件入ることにしました。実際の製品では1ページに数百件の見出しが入ることが多く、段はさらに少なくなります。`,
   ],
@@ -40,7 +41,7 @@ export default {
     const keyX = (leaf, i) => 18 + leaf * 83 + (i % 4) * 19;
     const keyY = (i) => 92 + Math.floor(i / 4) * 21;
 
-    const question = tile(root, { x: 90, y: 14, w: 180, h: 40, text: `会員番号 ${target} は？`, state: 'on', size: 17 });
+    const question = tile(root, { x: 90, y: 14, w: 180, h: 40, text: `会員 ${target} 番は？`, state: 'on', size: 17 });
     const heads = leaves.map((leaf, i) => tile(root, { x: 17 + i * 83, y: 30, w: 77, h: 32, text: `${leaf[0]}〜${leaf.at(-1)}`, state: 'log' }));
     const leafFrames = leaves.map((_, i) => tile(root, { x: 14 + i * 83, y: 88, w: 82, h: 90, state: 'frame' }));
 
@@ -59,7 +60,7 @@ export default {
     }));
     const lens = pages[0].map((_, k) => tile(root, { x: 42 + k * 70, y: 92, w: 64, h: 52, size: 24 }));
     const found = label(root, { x: 180, y: 174, size: 15, tone: 'good' });
-    label(root, { x: 14, y: 206, text: '記録の入ったページ', size: 13, anchor: 'start', tone: 'muted' });
+    label(root, { x: 14, y: 206, text: '会員の表（ページごと）', size: 13, anchor: 'start', tone: 'muted' });
     const pointer = wire(root, `M${keyX(leafOf, targetSlot) + 9} ${keyY(targetSlot) + 20.5}H${14 + leafOf * 83}V197H${pageX(toPage) + 39}V${pageY(toPage)}`, 'on');
     const scoreScan = tile(root, { x: 14, y: 368, w: 163, h: 38 });
     const scoreIndex = tile(root, { x: 183, y: 368, w: 163, h: 38 });

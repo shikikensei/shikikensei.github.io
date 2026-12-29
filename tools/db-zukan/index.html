@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="キャンプ用品レンタル店の記録を6種類の持ち方で見比べ、データベースの種類と選び方を学ぶ教材です。">
+<meta name="description" content="キャンプ用品レンタル店の記録を6種類の持ち方で見比べ、データベースの種類、仕組み、選び方を学ぶ教材です。">
 <title>データベース図鑑 | Shiki Tools</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/shared/tokens.css">
 <link rel="stylesheet" href="/shared/base.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/motion.css">
 <script src="/shared/theme.js"></script>
 <script type="module" src="js/main.js"></script>
 </head>
@@ -34,6 +35,7 @@
     <a href="#table" data-tab="table">1 表で持つ</a>
     <a href="#beyond" data-tab="beyond">2 表に収まらない記録</a>
     <a href="#scale" data-tab="scale">3 集計と意味の検索</a>
+    <a href="#motion" data-tab="motion">動画</a>
     <a href="#practice" data-tab="practice">選ぶ練習</a>
     <a href="#zukan" data-tab="zukan">図鑑</a>
   </nav>
@@ -74,7 +76,7 @@
     </ol>
 
     <h2>進め方</h2>
-    <p>上のタブを左から順に開いてください。各ページの図は、ボタンや選択欄で操作できます。「選ぶ練習」では、記録の性質から種類を選びます。「図鑑」は6種類の一覧です。</p>
+    <p>上のタブを左から順に開いてください。各ページの図は、ボタンや選択欄で操作できます。「動画」では、処理の動きを1本30〜50秒のアニメーションで見られます。「選ぶ練習」では、記録の性質から種類を選びます。「図鑑」は6種類の一覧です。</p>
     <p class="next"><a href="#table">1 表で持つ</a></p>
   </section>
 
@@ -130,6 +132,10 @@
       <div data-view="answer" aria-live="polite"></div>
     </div>
 
+    <div class="watches">
+      <a href="#motion-join">動画：分けた表をつなぐ</a>
+      <a href="#motion-index">動画：索引で探す</a>
+    </div>
     <h2>複数の書き込みのひとまとめ</h2>
     <p>テントを1つ貸すとき、店の記録には書き込みが2つ必要です。在庫を1つ減らすことと、貸出を1件書くことです。1つ目を書いた直後に機械が止まると、在庫だけが減り、貸出の記録がない状態になります。</p>
     <p>リレーショナル型は、複数の書き込みをひとまとめにして扱えます。このまとまりをトランザクションと呼びます。ひとまとめにした書き込みは、全部が書かれるか、1つも書かれないかのどちらかになります。</p>
@@ -165,6 +171,12 @@
     <p>データベースは、これから行う変更の内容を、表とは別の場所にある変更履歴へ先に書きます。全部の変更を書き終えると、変更履歴に「確定」と記録します。機械が止まった場合は、再開時に変更履歴を読み、確定していない変更を取り消します。</p>
     <p>支払い、在庫、予約のように、記録の食い違いが損害につながるものには、この仕組みを持つリレーショナル型を使うのが一般的です。記録の件数が数億件に増えても、項目がそろっていれば表で持てます。</p>
 
+    <div class="watches">
+      <a href="#motion-transaction">動画：全部書くか取り消すか</a>
+      <a href="#motion-lock">動画：同時の書き込み</a>
+      <a href="#motion-deadlock">動画：互いに待ち続ける窓口</a>
+      <a href="#motion-recovery">動画：壊れたディスクからの回復</a>
+    </div>
     <h2>苦手なこと</h2>
     <p>リレーショナル型では、記録を入れる前に表の列を決めます。上の用品の表にあるのは、どの用品にも共通する品名と料金だけです。テントの定員、ランタンの明るさのように、品物によって違う項目も記録しようとすると、項目の数だけ列を足すことになります。次のページで、その結果を確かめます。</p>
     <p>代表的な製品はPostgreSQL、MySQL、SQLiteです。どれも無料で使えます。</p>
@@ -202,6 +214,9 @@
     </div>
     <p>会員の情報を別の文書に分け、番号で参照する持ち方もできます。その場合は、取り出すときに突き合わせが必要になります。代表的な製品はMongoDBです。</p>
 
+    <div class="watches">
+      <a href="#motion-document">動画：1件を丸ごと持つ</a>
+    </div>
     <h2>名前と値の組で持つ</h2>
     <p>持ち方をさらに単純にしたものが、キーバリュー型です。記録は、名前（キー）と値（バリュー）の組だけでできています。名前を指定すると、その値が返ります。</p>
     <div class="panel">
@@ -221,6 +236,9 @@
     <p>向いているのは、読み書きの回数が多く、失っても元の記録から作り直せるものです。ログイン中の利用者の状態、時間のかかる計算結果の一時保存（キャッシュ）、得点の順位表などに使います。</p>
     <p>代表的な製品はRedisです。Redisは記録を機械のメモリーに置くため、読み書きが速い代わりに、機械が止まると直前の書き込みを失うことがあります。</p>
 
+    <div class="watches">
+      <a href="#motion-keyvalue">動画：名前から値を取り出す</a>
+    </div>
     <h2>つながりを持つ</h2>
     <p>この店では、一緒に出かけた会員を「同行者」として記録しています。だれとだれが同行したかという関係そのものを持つ形が、グラフ型です。グラフという名前は数学の用語から来ていて、点と、点どうしを結ぶ線でできた図を指します。棒グラフや折れ線グラフとは関係がありません。</p>
     <div class="panel">
@@ -241,6 +259,9 @@
     </div>
     <p>同行の記録は、リレーショナル型でも「会員番号と会員番号の組」の表として持てます。その場合、1段たどるごとに表の突き合わせが1回増え、段数が増えると調べる組み合わせが急に増えます。グラフ型は、それぞれの点が自分につながる線を直接持っているため、線を順にたどるだけで済みます。</p>
     <p>交流サービスでの知人の推薦、通販サイトでの「一緒に買われている商品」の推薦、複数の口座を経由する不正な送金の検出、乗り換え案内のような経路の探索に使われます。代表的な製品はNeo4jです。</p>
+    <div class="watches">
+      <a href="#motion-graph">動画：つながりをたどる</a>
+    </div>
     <p class="next"><a href="#scale">3 集計と意味の検索</a></p>
   </section>
 
@@ -285,6 +306,9 @@
     <p>「行う処理」を切り替えると、得意と苦手が入れ替わります。列ごとの置き方では、集計で読む量が減る代わりに、1件の取り出しや追加が全部の列にまたがります。このため、日々の貸出はリレーショナル型に記録し、集計するときに列指向型へ写す、という組み合わせがよく使われます。</p>
     <p>代表的な製品はBigQueryとDuckDBです。BigQueryは、Googleのデータセンターで動くクラウドのサービスです。DuckDBは、自分のパソコンに入れて使う無料のソフトウェアです。どちらにも、SQLで問い合わせます。</p>
 
+    <div class="watches">
+      <a href="#motion-columnar">動画：必要な列だけを読む</a>
+    </div>
     <h2>意味の近さで持つ</h2>
     <p>店のサイトの検索欄に、利用者が「寒い夜でも暖かく眠りたい」と入力したとします。ここまでの5種類は、基本的に、記録の中に同じ文字の並びがあるかどうかで探します。この文を含む品名も説明もないため、結果は0件です。寝袋や断熱マットを薦めるには、文の意味を扱う必要があります。</p>
     <p>ベクトル型は、意味の近さで探します。文章を扱うAIには、文章を数百個から数千個の数の組に置き換える働きがあります。この数の組をベクトルと呼びます。意味の近い文章どうしは、ベクトルも近い値になります。用品の説明と利用者の質問を同じAIでベクトルに置き換え、質問に近い順に用品を返します。</p>
@@ -310,9 +334,59 @@
     <p>このため、候補を探す処理にベクトル型を使い、選ばれた用品の予約や在庫の変更は、番号で1件を特定できるリレーショナル型で行う、という分担が一般的です。</p>
     <p>ベクトル型の代表的な用途は、文章を生成するAIに、社内の規程や製品の説明書を参照させる仕組みです。利用者の質問に近い文書をベクトル型のデータベースで探し、見つかった文書を質問と一緒にAIへ渡します。この方法は、検索拡張生成（RAG）と呼ばれます。</p>
 
+    <div class="watches">
+      <a href="#motion-vector">動画：意味の近さで探す</a>
+    </div>
     <h2>複数の持ち方を備えた製品</h2>
     <p>1つの製品が、複数の持ち方を備えていることもあります。リレーショナル型のPostgreSQLは、JSONの文書を表の列に入れられます。拡張機能のpgvectorを加えると、ベクトルも扱えます。記録が会員、用品、貸出のような表に収まるうちは、リレーショナル型の製品1つで始められます。列指向型やベクトル型の製品は、集計の遅さや検索の必要が実際に出てから足せます。</p>
-    <p class="next"><a href="#practice">選ぶ練習</a></p>
+    <p class="next"><a href="#motion">動画</a></p>
+  </section>
+
+  <!-- 動画 -->
+  <section class="motion" data-page="motion" aria-label="動画" hidden>
+    <ol class="list" data-ui="list" aria-label="動画の選択"></ol>
+
+    <div class="player">
+      <div class="stage" data-ui="stage">
+        <div class="head">
+          <p><span data-ui="title"></span><small data-ui="term"></small></p>
+          <h2 data-ui="step"></h2>
+        </div>
+        <div class="picture" data-ui="picture"></div>
+        <div class="foot">
+          <p class="caption" data-ui="caption"></p>
+          <div class="ending" data-ui="ending" hidden>
+            <button type="button" data-ui="again">もう一度見る</button>
+            <a data-ui="next" href="#motion"></a>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <input type="range" min="0" step="0.05" value="0" data-ui="seek" aria-label="再生位置">
+        <div>
+          <button type="button" data-ui="back" class="icon" data-state="back" aria-label="前の場面" title="前の場面"></button>
+          <button type="button" data-ui="toggle" class="icon main" data-state="play" aria-label="再生"></button>
+          <button type="button" data-ui="forward" class="icon" data-state="forward" aria-label="次の場面" title="次の場面"></button>
+          <span class="time" data-ui="time"></span>
+          <label>速さ
+            <select data-ui="speed">
+              <option value="0.5">0.5倍</option>
+              <option value="1" selected>1倍</option>
+              <option value="1.5">1.5倍</option>
+              <option value="2">2倍</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide">
+      <h2>場面の一覧</h2>
+      <ol class="chapters" data-ui="chapters"></ol>
+      <h2>補足</h2>
+      <ul class="notes" data-ui="notes"></ul>
+      <p class="next"><a href="#practice">選ぶ練習</a></p>
+    </div>
   </section>
 
   <!-- 選ぶ練習 -->

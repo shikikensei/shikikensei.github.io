@@ -1,9 +1,9 @@
-import { LOCKED, OVERLAPPED, runRegisters, STOCK } from '../model.js';
+import { LANTERNS as STOCK, LOCKED, OVERLAPPED, runCounters } from '../model.js';
 import { label, tile, wire } from '../draw.js';
 import { mix, ramp } from '../timeline.js';
 
-const overlapped = runRegisters(OVERLAPPED);
-const locked = runRegisters(LOCKED);
+const overlapped = runCounters(OVERLAPPED);
+const locked = runCounters(LOCKED);
 const wrong = overlapped.at(-1).stock;
 const right = locked.at(-1).stock;
 const LANES = ['1', '2'];
@@ -19,11 +19,11 @@ export default {
   title: '同時の書き込み',
   term: '排他制御（ロック）',
   steps: [
-    { name: '2つのレジ', sec: 6, text: `在庫は${STOCK}個です。2つのレジが、同じ商品を1個ずつ、ほぼ同時に売ります。残りは${right}個になるはずです。` },
-    { name: '同じ値を読む', sec: 6, text: `どちらのレジも在庫の${STOCK}を読み、手元で1を引きます。相手が処理中であることは分かりません。` },
-    { name: '後から上書き', sec: 7, text: `両方が${wrong}を書きます。レジ1の書き込みが上書きされ、2個売れたのに在庫は1個しか減りません。` },
-    { name: 'ロックして待たせる', sec: 7, text: '先に着いたレジ1が、在庫の記録をロックします。レジ2は、ロックが外れるまで読まずに待ちます。' },
-    { name: '1つずつ処理', sec: 9, text: `レジ1が${locked[2].stock}を書いてロックを外します。続いてレジ2がその${locked[2].stock}を読み、1を引いて${right}を書きます。` },
+    { name: '2つの窓口', sec: 6, text: `ランタンの在庫は${STOCK}個です。2つの窓口が、1個ずつ、ほぼ同時に貸します。残りは${right}個になるはずです。` },
+    { name: '同じ値を読む', sec: 6, text: `どちらの窓口も在庫の${STOCK}を読み、手元で1を引きます。相手が処理中であることは分かりません。` },
+    { name: '後から上書き', sec: 7, text: `両方が${wrong}を書きます。窓口1の書き込みが上書きされ、2個貸したのに在庫は1個しか減りません。` },
+    { name: 'ロックして待たせる', sec: 7, text: '先に着いた窓口1が、在庫の記録をロックします。窓口2は、ロックが外れるまで読まずに待ちます。' },
+    { name: '1つずつ処理', sec: 9, text: `窓口1が${locked[2].stock}を書いてロックを外します。続いて窓口2がその${locked[2].stock}を読み、1を引いて${right}を書きます。` },
   ],
   notes: [
     '失われた1個分の変更は、更新の喪失（ロストアップデート）と呼ばれます。',
@@ -33,13 +33,13 @@ export default {
   build(svg) {
     LANES.forEach((_, i) => wire(svg, `M${laneX(i) + 73} 160V126H${i ? 214 : 146}V104`));
     const stock = tile(svg, { x: 105, y: 28, w: 150, h: 76, r: 8 });
-    label(svg, { x: 180, y: 50, text: '在庫の記録', size: 13, tone: 'muted' });
+    label(svg, { x: 180, y: 50, text: 'ランタンの在庫', size: 13, tone: 'muted' });
     const stockValue = label(svg, { x: 180, y: 90, size: 34 });
     const lock = tile(svg, { x: 117, y: 6, w: 126, h: 24, state: 'log', size: 13, r: 12 });
     const lanes = LANES.map((name, i) => {
       tile(svg, { x: laneX(i), y: 160, w: 146, h: 176, state: 'frame', r: 8 });
       return {
-        head: tile(svg, { x: laneX(i) + 8, y: 168, w: 130, h: 30, text: `レジ${name}`, size: 15 }),
+        head: tile(svg, { x: laneX(i) + 8, y: 168, w: 130, h: 30, text: `窓口${name}`, size: 15 }),
         rows: KINDS.map(([, text], k) => ({
           text,
           tile: tile(svg, { x: laneX(i) + 8, y: 206 + k * 41, w: 130, h: 34, size: 15 }),
@@ -68,7 +68,7 @@ export default {
           item.state(finished[i] ? (elapsed[i] < 1.4 ? 'on' : 'read') : 'plain');
         });
         const waiting = second && lane === 1 && at(3) > 2.6 && at(4) < 2.2;
-        head.text(waiting ? `レジ${name}　待機中` : `レジ${name}`).state(waiting ? 'ghost' : 'bare');
+        head.text(waiting ? `窓口${name}　待機中` : `窓口${name}`).state(waiting ? 'ghost' : 'bare');
       });
 
       tokens.forEach((token, lane) => {
@@ -84,13 +84,13 @@ export default {
       });
 
       const holder = at(4) >= 2 ? (at(4) < 7 ? 2 : 0) : at(3) >= 1 ? 1 : 0;
-      lock.alpha(holder && second ? 1 : 0).text(`レジ${holder}がロック中`);
+      lock.alpha(holder && second ? 1 : 0).text(`窓口${holder}がロック中`);
       const lost = !second && at(2) > 3.2;
       const correct = second && at(4) > 7;
       stock.state(lost ? 'bad-line' : correct ? 'good-line' : holder && second ? 'log-line' : 'plain');
       stockValue.tone(lost ? 'bad' : correct ? 'good' : 'ink');
       result.alpha(lost || correct ? 1 : 0).state(lost ? 'bad' : 'good');
-      result.text(lost ? `2個売れて、残りの記録は${wrong}個` : `2個売れて、残りの記録は${right}個`);
+      result.text(lost ? `2個貸して、在庫の記録は${wrong}個` : `2個貸して、在庫の記録は${right}個`);
     };
   },
 };

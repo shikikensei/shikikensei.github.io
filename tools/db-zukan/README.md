@@ -10,6 +10,7 @@
 | 1 表で持つ | `table` | 1枚の表の重複、表の分割、SQLによる突き合わせ、トランザクション |
 | 2 表に収まらない記録 | `beyond` | ドキュメント型、キーバリュー型、グラフ型 |
 | 3 集計と意味の検索 | `scale` | 列指向型、ベクトル型 |
+| 動画 | `motion` | 6種類の仕組みを見せる11本のアニメーション。`#motion-join` のように、動画のIDを付けて開ける |
 | 選ぶ練習 | `practice` | 記録の性質から種類を選ぶ8問、要件を伝える文の作成 |
 | 図鑑 | `zukan` | 6種類の得意、苦手、用途、代表的な製品 |
 
@@ -24,11 +25,15 @@
 | `js/operations.js` | 問い合わせ、書き込み、探索の模型 |
 | `js/kinds.js` | 6種類の説明、練習の問題、要件を伝える文 |
 | `js/map.js` | 意味の近さの図の配置 |
+| `js/motion/clips/` | 動画ごとの場面、説明、補足、描画。順番と見出しは `all.js` で決める |
+| `js/motion/model.js` | 動画に出る値のうち、ほかのページで使わないものの計算 |
+| `js/motion/timeline.js` | 再生時刻から進み具合を求める計算 |
+| `js/motion/draw.js` | 動画に使うSVGの部品 |
 | `js/dom.js` | 要素と表を作る補助 |
 | `js/pages/` | ページごとの画面の組み立て |
 | `js/main.js` | ページの切り替え |
 
-`data.js`、`shapes.js`、`operations.js`、`kinds.js`、`map.js` はDOMに触れず、`tests/` のテストの対象です。
+`data.js`、`shapes.js`、`operations.js`、`kinds.js`、`map.js`、`motion/model.js`、`motion/timeline.js` はDOMに触れず、`tests/` のテストの対象です。
 
 ## 記録と説明の変更
 
@@ -37,11 +42,18 @@
 - 種類を追加するときは、`kinds.js` の `KINDS` と `shapes.js` の `sampleOf` に加え、`index.html` に説明のページか節を加えます。
 - 本文は `index.html` にあります。動画や書籍など他者の解説の言い回しと例え話は写しません。
 
+## 動画
+
+動画ファイルを使わず、ブラウザがSVGで描きます。画面を押すと再生と一時停止を切り替えます。キーボードでは、スペースで再生と一時停止、左右の矢印で場面を移動します。OSで動きを減らす設定をしている端末では、自動で再生しません。
+
+動画を追加するときは、`js/motion/clips/` にファイルを作って `all.js` に加え、本文の関係する節にリンクを付けます。リンクの有無は `tests/motion-clips.test.js` が検査します。
+
 ## 模型と実際の製品の違い
 
 - 行ごとと列ごとの比較は、値の数と組の数だけを数えます。実際の製品は、数千件以上をひとかたまりにして読み書きし、圧縮も行います。
 - 書き込みのひとまとめは、変更履歴への記録と確定だけを示します。同時に実行する複数の処理の調整は扱いません。
 - 意味の近さの図は、数百個から数千個の数を持つベクトルを、2個の数に減らした模型です。
+- 動画の1ページに入る件数、箱と棚の数は、図に収まるように決めた値です。動画ごとの省略は、画面の「補足」に書いています。
 - グラフ型の探索は、線の向きを区別しません。
 
 ## 事実の出典
@@ -62,3 +74,15 @@
 | ClickHouse、Snowflake、Amazon Redshiftの列ごとの保存 | [ClickHouse: What is ClickHouse?](https://clickhouse.com/docs/intro)、[Snowflake: Key concepts and architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts)、[Amazon Redshift: Columnar storage](https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html) |
 | Redisのメモリー上の保存と永続化 | [Wikipedia: Redis](https://en.wikipedia.org/wiki/Redis) |
 | グラフ型と表の突き合わせの比較 | [InfoQ: Neo4j 1.0](https://www.infoq.com/news/2010/02/neo4j-10) |
+
+動画の内容は、次の文書で2026年12月30日に確認しました。
+
+| 内容 | 出典 |
+| --- | --- |
+| 索引の段の構造、末端のページが記録の位置を持つこと | [PostgreSQL: B-Tree Indexes](https://www.postgresql.org/docs/18/btree.html) |
+| 結合の3つの方法 | [PostgreSQL: Planner/Optimizer](https://www.postgresql.org/docs/18/planner-optimizer.html) |
+| コミット、ロールバック、途中の状態が見えないこと | [PostgreSQL: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) |
+| 同じ行を更新する処理の待ち合わせ | [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) |
+| デッドロックの検出、取り消し、順番による予防 | [PostgreSQL: Explicit Locking](https://www.postgresql.org/docs/18/explicit-locking.html) |
+| バックアップと変更履歴による回復 | [PostgreSQL: Continuous Archiving and Point-in-Time Recovery](https://www.postgresql.org/docs/18/continuous-archiving.html) |
+| 変更履歴の反映と、未確定の変更の取り消し | [MySQL: InnoDB Recovery](https://dev.mysql.com/doc/refman/8.4/en/innodb-recovery.html) |

@@ -63,13 +63,15 @@ export function tile(parent, { x = 0, y = 0, w, h, text = '', state = 'plain', s
   return api.at(x, y).text(text).state(state);
 }
 
-/** 枠のない文字。 */
-export function label(parent, { x, y, text = '', size = 14, anchor = 'middle', tone = 'ink' }) {
+/** 枠のない文字。halo は、線と重なっても読めるように縁を付ける指定。 */
+export function label(parent, { x, y, text = '', size = 14, anchor = 'middle', tone = 'ink', halo = false }) {
   const element = node(parent, 'text', { x, y, 'font-size': size, 'text-anchor': anchor });
+  if (halo) element.setAttribute('data-halo', '');
   const set = writer(element);
   const api = {
     text: (value) => (set('text', String(value)), api),
     tone: (value) => (set('class', `tone-${value}`), api),
+    at: (left, top) => (set('x', fix(left)), set('y', fix(top)), api),
     alpha: (value) => (set('opacity', fix(value)), api),
   };
   return api.text(text).tone(tone);
