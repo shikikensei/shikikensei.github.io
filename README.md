@@ -9,6 +9,7 @@
 | ツール | 内容 | リポジトリ |
 | --- | --- | --- |
 | [IQ Playground](https://shikikensei.github.io/iq-playground/) | IQ信号の位相、振幅、周波数を学ぶシミュレーター | [このリポジトリ](tools/iq-playground/) |
+| [動くデータベース](https://shikikensei.github.io/db-motion/) | データベースの仕組みを短い動画のようなアニメーションで見る教材（開発中） | [このリポジトリ](tools/db-motion/) |
 | [データベース図鑑](https://shikikensei.github.io/db-zukan/) | データベースの種類と選び方を学ぶ教材（開発中） | [このリポジトリ](tools/db-zukan/) |
 | [スノーボードノート](https://shikikensei.github.io/snowboard-notes/) | 滑り方、道具、準備と上達のノウハウ集（開発中） | [このリポジトリ](tools/snowboard-notes/) |
 | [SnowSplit](https://shikikensei.github.io/snow-split/) | スノーボード走行会の割り勘精算 | [snow-split](https://github.com/shikikensei/snow-split) |

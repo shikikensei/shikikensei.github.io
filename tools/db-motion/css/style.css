@@ -1,0 +1,556 @@
+/* 色の意味は全部の動画で共通。--hit は今動いているものと未確定の変更、--accent は索引、ログ、ロック。 */
+:root {
+  --stage: light-dark(#fbfcfc, #0c1112);
+  --stage-line: light-dark(#b9c4c6, #3b484b);
+  --card: light-dark(#eef2f2, #1a2325);
+  --hit: light-dark(#ffd76e, #e9b83f);
+  --hit-ink: #2b2000;
+  --hit-line: light-dark(#a56a00, #e9b83f);
+  --read: light-dark(#fff1c9, #3a300f);
+  --log: light-dark(#d3ecef, #143d43);
+  --bad: light-dark(#b3261e, #ff8f82);
+  --bad-soft: light-dark(#fbe0dd, #4a1c18);
+  --good: light-dark(#17693a, #7fd6a0);
+  --good-soft: light-dark(#d5f0de, #14402a);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: min(1180px, 100% - 32px);
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+}
+
+.top > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+}
+
+.top h1 {
+  font-size: 20px;
+}
+
+.top a {
+  font-size: 14px;
+}
+
+.theme {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.theme select {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 420px) minmax(0, 1fr);
+  align-items: start;
+  gap: 0 32px;
+  padding-top: 6px;
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 動画の選択 */
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+.list a {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--ink);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.list a:hover {
+  border-color: var(--line);
+}
+
+.list b,
+.list small {
+  color: var(--muted);
+}
+
+.list b {
+  grid-row: 1 / 3;
+  font-weight: 600;
+}
+
+.list span {
+  font-weight: 600;
+}
+
+.list small {
+  font-size: 13px;
+}
+
+.list [aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.list [aria-current] :is(b, small) {
+  color: inherit;
+}
+
+/* 再生画面 */
+.player {
+  width: 100%;
+  /* 高さの低い画面でも、操作欄までが収まる幅にする。 */
+  max-width: max(320px, calc((100dvh - 300px) * 0.857));
+  margin-inline: auto;
+}
+
+.stage {
+  overflow: hidden;
+  background: var(--stage);
+  border: 1px solid var(--stage-line);
+  border-radius: 10px;
+}
+
+.head {
+  padding: 12px 16px 6px;
+}
+
+.head p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.head small {
+  margin-left: 10px;
+  font-size: inherit;
+}
+
+.head h2 {
+  font-size: 21px;
+}
+
+.picture {
+  cursor: pointer;
+}
+
+.picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.foot {
+  position: relative;
+}
+
+.caption {
+  min-height: calc(3 * 1.6em + 22px);
+  padding: 8px 16px 14px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-content: center;
+  gap: 10px;
+  padding: 0 14px 6px;
+  background: var(--stage);
+}
+
+.ending > * {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ending a {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 操作欄 */
+.controls {
+  padding-top: 8px;
+}
+
+.controls input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.controls > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.controls select {
+  min-height: 40px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.time {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.icon.main {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.icon::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+}
+
+.icon[data-state='play']::before {
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+
+.icon[data-state='pause']::before {
+  clip-path: polygon(8% 0, 38% 0, 38% 100%, 62% 100%, 62% 0, 92% 0, 92% 100%, 8% 100%);
+}
+
+.icon[data-state='forward']::before {
+  clip-path: polygon(0 0, 74% 50%, 74% 0, 100% 0, 100% 100%, 74% 100%, 74% 50%, 0 100%);
+}
+
+.icon[data-state='back']::before {
+  clip-path: polygon(100% 0, 26% 50%, 26% 0, 0 0, 0 100%, 26% 100%, 26% 50%, 100% 100%);
+}
+
+.icon[data-state='replay']::before {
+  width: 18px;
+  height: 18px;
+  background: none;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+/* 図 */
+.picture text {
+  fill: var(--ink);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile rect {
+  fill: var(--card);
+  stroke: var(--stage-line);
+}
+
+.tile text {
+  font-weight: 600;
+}
+
+.tile[data-state^='bare'] rect {
+  fill: none;
+  stroke: none;
+}
+
+.tile[data-state='frame'] rect {
+  fill: none;
+}
+
+.tile[data-state='pick'] rect,
+.tile[data-state='on-line'] rect,
+.tile[data-state='tentative'] rect {
+  stroke: var(--hit-line);
+  stroke-width: 2.5;
+}
+
+.tile[data-state='pick'] rect {
+  fill: none;
+}
+
+.tile[data-state='tentative'] rect {
+  stroke-dasharray: 7 5;
+}
+
+.tile[data-state='on'] rect {
+  fill: var(--hit);
+  stroke: var(--hit-line);
+}
+
+.tile[data-state='on'] text,
+.tile[data-state='bare-on'] text,
+.entry > .tile[data-state='on'] ~ text {
+  fill: var(--hit-ink);
+}
+
+.tile[data-state='read'] rect {
+  fill: var(--read);
+  stroke: var(--hit-line);
+}
+
+.tile[data-state='log'] rect {
+  fill: var(--log);
+  stroke: var(--accent);
+}
+
+.tile[data-state='log-line'] rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.tile[data-state='good'] rect {
+  fill: var(--good-soft);
+  stroke: var(--good);
+}
+
+.tile[data-state='good-line'] rect {
+  stroke: var(--good);
+  stroke-width: 2.5;
+}
+
+.tile[data-state='bad'] rect {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+
+.tile[data-state='bad-line'] rect {
+  stroke: var(--bad);
+  stroke-width: 2.5;
+}
+
+.tile[data-state='ghost'] rect {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 5 5;
+}
+
+.tile[data-state='ghost'] text {
+  fill: var(--muted);
+}
+
+.tile[data-state='veil'] rect {
+  fill: var(--stage);
+  fill-opacity: 0.45;
+  stroke: var(--bad);
+  stroke-width: 2.5;
+}
+
+.picture .tone-muted { fill: var(--muted); }
+.picture .tone-hit { fill: var(--hit-line); font-weight: 700; }
+.picture .tone-good { fill: var(--good); font-weight: 700; }
+.picture .tone-bad { fill: var(--bad); font-weight: 700; }
+
+.wire {
+  fill: none;
+  stroke: var(--stage-line);
+  stroke-width: 2;
+}
+
+.wire[data-state='on'] { stroke: var(--hit-line); stroke-width: 3; }
+.wire[data-state='log'] { stroke: var(--accent); stroke-width: 3; }
+.wire[data-state='good'] { stroke: var(--good); stroke-width: 3; }
+.wire[data-state='bad'] { stroke: var(--bad); stroke-width: 3; }
+
+.dot {
+  fill: var(--bad);
+  stroke: var(--stage);
+  stroke-width: 2;
+}
+
+/* 場面の一覧 */
+.guide h2 {
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+
+.guide h2:not(:first-child) {
+  margin-top: 24px;
+}
+
+.chapters button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.chapters button:hover {
+  border-left-color: var(--muted);
+}
+
+.chapters b {
+  display: block;
+  font-size: 15px;
+}
+
+.chapters span {
+  color: var(--muted);
+}
+
+.chapters [aria-current] {
+  background: var(--surface);
+  border-left-color: var(--accent);
+}
+
+.chapters [aria-current] span {
+  color: var(--ink);
+}
+
+.notes {
+  padding-left: 1.3em;
+  list-style: disc;
+  font-size: 14px;
+}
+
+.notes li + li {
+  margin-top: 6px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 24px;
+  padding-block: 20px 32px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 1023px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  main > * {
+    min-width: 0;
+  }
+
+  .list {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    padding: 3px;
+    margin-inline: -3px;
+  }
+
+  .list li {
+    flex: none;
+  }
+
+  .list a {
+    display: flex;
+    gap: 8px;
+    border-color: var(--line);
+    font-size: 15px;
+  }
+
+  .list small {
+    display: none;
+  }
+
+  .player {
+    max-width: 480px;
+  }
+
+  .guide {
+    margin-top: 16px;
+  }
+}
+
+/* 幅の狭い端末では説明が4行になる。場面が変わっても操作欄の位置が動かないように、先に高さを確保する。 */
+@media (max-width: 389px) {
+  .caption {
+    min-height: calc(4 * 1.6em + 22px);
+  }
+}
+
+@media (max-width: 719px) {
+  .wrap {
+    width: calc(100% - 24px);
+  }
+
+  .top {
+    padding-block: 6px;
+  }
+}

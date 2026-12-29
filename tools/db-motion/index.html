@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="索引、結合、トランザクション、ロック、障害からの回復を、短い動画のようなアニメーションで見る教材です。">
+<title>動くデータベース | Shiki Tools</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="/shared/theme.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <a href="/">Shiki Tools</a>
+    <h1>動くデータベース</h1>
+  </div>
+  <label class="theme">表示
+    <select data-theme-select>
+      <option value="auto">自動</option>
+      <option value="light">ライト</option>
+      <option value="dark">ダーク</option>
+    </select>
+  </label>
+</header>
+
+<main class="wrap">
+  <nav aria-label="動画の選択">
+    <ol class="list" data-ui="list"></ol>
+  </nav>
+
+  <section class="player" aria-label="動画">
+    <div class="stage" data-ui="stage">
+      <div class="head">
+        <p><span data-ui="title"></span><small data-ui="term"></small></p>
+        <h2 data-ui="step"></h2>
+      </div>
+      <div class="picture" data-ui="picture"></div>
+      <div class="foot">
+        <p class="caption" data-ui="caption"></p>
+        <div class="ending" data-ui="ending" hidden>
+          <button type="button" data-ui="again">もう一度見る</button>
+          <a data-ui="next" href="#index"></a>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="range" min="0" step="0.05" value="0" data-ui="seek" aria-label="再生位置">
+      <div>
+        <button type="button" data-ui="back" class="icon" data-state="back" aria-label="前の場面" title="前の場面"></button>
+        <button type="button" data-ui="toggle" class="icon main" data-state="play" aria-label="再生"></button>
+        <button type="button" data-ui="forward" class="icon" data-state="forward" aria-label="次の場面" title="次の場面"></button>
+        <span class="time" data-ui="time"></span>
+        <label>速さ
+          <select data-ui="speed">
+            <option value="0.5">0.5倍</option>
+            <option value="1" selected>1倍</option>
+            <option value="1.5">1.5倍</option>
+            <option value="2">2倍</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide">
+    <h2>場面の一覧</h2>
+    <ol class="chapters" data-ui="chapters"></ol>
+    <h2>補足</h2>
+    <ul class="notes" data-ui="notes"></ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>数値と記録は、すべて説明用の例です。</p>
+  <p>データベースの種類と選び方は<a href="/db-zukan/">データベース図鑑</a>にあります。</p>
+</footer>
+</body>
+</html>
