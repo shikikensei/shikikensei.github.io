@@ -178,6 +178,38 @@ main > section > h3 {
   font-size: 14px;
 }
 
+/* 動画へのリンク */
+.watches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.watches a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.watches a::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  clip-path: path(evenodd, 'M11 0a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM8 6l9 5-9 5z');
+}
+
 /* 操作できる図 */
 .panel {
   min-width: 0;
@@ -489,7 +521,8 @@ td.blank {
   border-radius: var(--radius);
 }
 
-svg text {
+#graph text,
+#map text {
   fill: var(--ink);
   font: 13px var(--font);
   paint-order: stroke;
