@@ -72,6 +72,13 @@
       <p class="warn" id="warning" hidden></p>
       <a class="primary download" id="download">軽くしたPDFを保存</a>
     </div>
+    <div id="breakdown" hidden>
+      <h3>処理後の容量の内訳</h3>
+      <table>
+        <thead><tr><th scope="col">内容</th><th scope="col">枚数</th><th scope="col">容量</th></tr></thead>
+        <tbody id="breakdown-rows"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="panel about" aria-labelledby="about-title">
@@ -80,7 +87,8 @@
       <li>スキャンした書類や、写真を多く含む資料は軽くなります。容量の大半を画像が占めているためです。</li>
       <li>文字と図形だけのPDFは、ほとんど軽くなりません。文字、図形、しおり、リンクには手を加えないためです。</li>
       <li>画像の解像度は、画像がページいっぱいに置かれたものとして計算します。ページより小さく置かれた画像は、表示より細かいまま残ります。</li>
-      <li>白黒2値の画像、印刷用の色（CMYK）の画像、JPEG 2000の画像は、元のまま残します。</li>
+      <li>白黒2値の画像とJPEG 2000の画像は、元のまま残します。印刷用の色（CMYK）の画像は、JPEGの一部だけを置き換え、色が少し変わる場合があります。</li>
+      <li>軽くならなかった場合は、結果の下の内訳で、残った画像の種類を確認できます。</li>
       <li>パスワードの付いたPDFは処理できません。電子署名のあるPDFは、処理後に署名が無効になります。</li>
       <li>元のファイルは変更しません。保存前に、軽くしたPDFを開いて文字が読めることを確認してください。</li>
     </ul>

@@ -10,6 +10,18 @@ const SETTINGS = [
   { id: 'smallest', label: '最小（72 dpi）', dpi: 72, quality: 0.45 },
 ];
 
+/** 画像を元のまま残した理由。compress.js が返すキーに対応する。 */
+const REASONS = {
+  small: '残した画像：置き換えても軽くならない',
+  cmyk: '残した画像：印刷用の色（CMYK）',
+  jpx: '残した画像：JPEG 2000',
+  bilevel: '残した画像：白黒2値',
+  color: '残した画像：特殊な色空間',
+  large: '残した画像：画素数が多すぎる',
+  format: '残した画像：扱えない形式',
+  failed: '残した画像：読み込みに失敗（端末のメモリ不足の可能性）',
+};
+
 const $ = (id) => document.getElementById(id);
 const show = (id, visible) => {
   $(id).hidden = !visible;
@@ -36,8 +48,34 @@ function showError(message) {
   show('result', true);
   show('working', false);
   show('done', false);
+  show('breakdown', false);
   $('error').textContent = message;
   show('error', true);
+}
+
+/** 処理後のPDFの容量を、置き換えた画像、残した画像（理由ごと）、画像以外に分けて表示する。 */
+function showBreakdown(result) {
+  const rows = [];
+  let keptBytes = 0;
+  for (const [reason, { count, bytes }] of Object.entries(result.kept).sort((a, b) => b[1].bytes - a[1].bytes)) {
+    rows.push([REASONS[reason] ?? REASONS.format, `${count}枚`, formatBytes(bytes)]);
+    keptBytes += bytes;
+  }
+  if (result.replaced > 0) rows.unshift(['置き換えた画像', `${result.replaced}枚`, formatBytes(result.imageBytes - keptBytes)]);
+  rows.push(['画像以外（文字、図形、フォントなど）', '', formatBytes(Math.max(0, result.bytes.length - result.imageBytes))]);
+  $('breakdown-rows').replaceChildren(
+    ...rows.map((cells) => {
+      const row = document.createElement('tr');
+      cells.forEach((text, index) => {
+        const cell = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) cell.scope = 'row';
+        cell.textContent = text;
+        row.append(cell);
+      });
+      return row;
+    }),
+  );
+  show('breakdown', true);
 }
 
 $('file').addEventListener('change', (event) => pick(event.target.files[0]));
@@ -73,6 +111,7 @@ $('run').addEventListener('click', async () => {
   show('result', true);
   show('error', false);
   show('done', false);
+  show('breakdown', false);
   show('working', true);
   $('progress').removeAttribute('value');
   $('progress-text').textContent = 'PDFを読んでいます';
@@ -115,8 +154,9 @@ function showResult(before, result, limit) {
     showError(
       result.images === 0
         ? 'このPDFには画像がないため、軽くできませんでした。'
-        : 'このPDFの画像は、これ以上軽くできませんでした。すでに解像度が低いか、扱えない形式の画像です。',
+        : 'このPDFは軽くできませんでした。下の内訳で、残った画像の種類を確認できます。',
     );
+    if (result.images > 0) showBreakdown(result);
     return;
   }
   $('before').textContent = formatBytes(before);
@@ -127,11 +167,12 @@ function showResult(before, result, limit) {
   $('detail').textContent = `${setting}${result.pages}ページ、画像${result.images}枚のうち${result.replaced}枚を置き換えました。`;
   const over = limit !== null && after > limit;
   $('warning').textContent = over
-    ? `最小の設定でも ${formatBytes(limit)} 以下になりませんでした。画像以外の部分が大きいPDFです。`
+    ? `最小の設定でも ${formatBytes(limit)} 以下になりませんでした。下の内訳で、容量を占めている部分を確認できます。`
     : '';
   show('warning', over);
   downloadUrl = URL.createObjectURL(new Blob([result.bytes], { type: 'application/pdf' }));
   $('download').href = downloadUrl;
   $('download').download = outputName(file.name);
   show('done', true);
+  showBreakdown(result);
 }

@@ -87,6 +87,7 @@ describe('compressPdf', () => {
     const codec = { render: async () => ({ jpeg: async () => new Uint8Array(100 * 100 * 3), gray: async () => new Uint8Array(1), close: () => {} }) };
     const result = await compressPdf(bytes, { dpi: 150, quality: 0.7 }, codec);
     assert.equal(result.replaced, 0);
+    assert.equal(result.kept.small.count, 1);
     assert.equal(value((await imagesOf(result.bytes))[0], 'Filter'), '/FlateDecode');
   });
 
@@ -105,13 +106,57 @@ describe('compressPdf', () => {
     assert.deepEqual([result.images, result.replaced, codec.calls.length], [2, 0, 0]);
   });
 
-  test('型抜き用の画像、色の対応を入れ替える画像、CMYKの画像は残す', async () => {
-    for (const extra of [{ ImageMask: true }, { Decode: [1, 0, 1, 0, 1, 0] }, { ColorSpace: 'DeviceCMYK' }, { BitsPerComponent: 16 }]) {
+  test('扱えない画像は残し、理由ごとに枚数と容量を数える', async () => {
+    const cases = [
+      [{ ImageMask: true }, 'bilevel'],
+      [{ BitsPerComponent: 1, ColorSpace: 'DeviceGray' }, 'bilevel'],
+      [{ Filter: 'JPXDecode' }, 'jpx'],
+      [{ Decode: [1, 0, 1, 0, 1, 0] }, 'format'],
+      [{ ColorSpace: 'DeviceCMYK' }, 'cmyk'],
+      [{ ColorSpace: 'Lab' }, 'color'],
+      [{ BitsPerComponent: 16 }, 'format'],
+    ];
+    for (const [extra, reason] of cases) {
       const { bytes } = await sample({ size: 400, extra });
       const codec = fakeCodec();
       const result = await compressPdf(bytes, { dpi: 72, quality: 0.5 }, codec);
-      assert.deepEqual([result.replaced, codec.calls.length], [0, 0], JSON.stringify(extra));
+      assert.deepEqual([result.replaced, codec.calls.length, Object.keys(result.kept)], [0, 0, [reason]], JSON.stringify(extra));
+      assert.equal(result.kept[reason].count, 1);
+      assert.equal(result.kept[reason].bytes, result.imageBytes);
     }
+  });
+
+  test('Decode が既定の値と同じ画像は置き換える', async () => {
+    const { bytes } = await sample({ extra: { Decode: [0, 1, 0, 1, 0, 1] } });
+    const result = await compressPdf(bytes, { dpi: 150, quality: 0.7 }, fakeCodec());
+    assert.equal(result.replaced, 1);
+    assert.equal((await imagesOf(result.bytes))[0].dict.has(name('Decode')), false);
+  });
+
+  test('codec が失敗した画像は残し、failed に数える', async () => {
+    const { bytes } = await sample();
+    const result = await compressPdf(bytes, { dpi: 150, quality: 0.7 }, { render: async () => { throw new Error('メモリ不足'); } });
+    assert.deepEqual([result.replaced, result.kept.failed.count], [0, 1]);
+  });
+
+  test('CMYKのJPEGは、Adobeの目印と反転の指定がそろった場合だけ置き換える', async () => {
+    const jpeg = (adobe) => Uint8Array.from([0xff, 0xd8, ...(adobe ? [0xff, 0xee, 0x00, 0x07, 0x41, 0x64, 0x6f, 0x62, 0x65] : []), 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0xb0, 0x04, 0xb0, 4, ...new Array(5000).fill(0)]);
+    const run = async (adobe, extra) => {
+      const doc = await PDFDocument.create();
+      doc.addPage([288, 288]).node.setXObject(
+        name('Im1'),
+        doc.context.register(doc.context.stream(jpeg(adobe), { Subtype: 'Image', Width: 1200, Height: 1200, ColorSpace: 'DeviceCMYK', BitsPerComponent: 8, Filter: 'DCTDecode', ...extra })),
+      );
+      const codec = { render: async () => ({ jpeg: async () => new Uint8Array(100), gray: async () => new Uint8Array(1), close: () => {} }) };
+      const result = await compressPdf(await doc.save(), { dpi: 100, quality: 0.5 }, codec);
+      return [result, (await imagesOf(result.bytes))[0]];
+    };
+    const [result, image] = await run(true, { Decode: [1, 0, 1, 0, 1, 0, 1, 0] });
+    assert.equal(result.replaced, 1);
+    assert.equal(value(image, 'ColorSpace'), '/DeviceRGB');
+    assert.equal(image.dict.has(name('Decode')), false);
+    assert.equal((await run(true, {}))[0].kept.cmyk.count, 1);
+    assert.equal((await run(false, { Decode: [1, 0, 1, 0, 1, 0, 1, 0] }))[0].kept.cmyk.count, 1);
   });
 
   test('JPEGの画像は、JPEGのデータのまま codec に渡す', async () => {
