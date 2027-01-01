@@ -4,6 +4,7 @@ import { formatBytes, formatReduction, outputName } from './format.js';
 
 /** 画質の高い順。「指定の大きさ以下にする」では、この順に試す。 */
 const SETTINGS = [
+  { id: 'lossless', label: '画質を変えない設定', lossless: true },
   { id: 'high', label: '画質優先（200 dpi）', dpi: 200, quality: 0.8 },
   { id: 'standard', label: '標準（150 dpi）', dpi: 150, quality: 0.7 },
   { id: 'small', label: '軽さ優先（100 dpi）', dpi: 100, quality: 0.55 },
@@ -12,6 +13,7 @@ const SETTINGS = [
 
 /** 画像を元のまま残した理由。compress.js が返すキーに対応する。 */
 const REASONS = {
+  lossless: '画像（元のまま）',
   small: '残した画像：置き換えても軽くならない',
   cmyk: '残した画像：印刷用の色（CMYK）',
   jpx: '残した画像：JPEG 2000',
@@ -127,10 +129,11 @@ $('run').addEventListener('click', async () => {
         done < total ? `${label}画像 ${done} / ${total}` : `${label}PDFを書き出しています`;
     };
     const limit = limitMb * 1024 * 1024;
+    const settings = SETTINGS.map((setting) => ({ ...setting, editData: $('edit-data').checked }));
     const result =
       mode === 'limit'
-        ? await compressToLimit(bytes, SETTINGS, limit, { render }, onProgress)
-        : await compressPdf(bytes, SETTINGS.find((setting) => setting.id === mode), { render }, onProgress);
+        ? await compressToLimit(bytes, settings, limit, { render }, onProgress)
+        : await compressPdf(bytes, settings.find((setting) => setting.id === mode), { render }, onProgress);
     showResult(bytes.length, result, mode === 'limit' ? limit : null);
   } catch (error) {
     if (error instanceof PdfError && error.code === 'encrypted') {
@@ -147,14 +150,30 @@ $('run').addEventListener('click', async () => {
   }
 });
 
+/** 取り除いたデータの説明。 */
+function removedText({ removed, deflated }) {
+  const parts = [];
+  if (removed.editData > 0) {
+    const apps = removed.apps.length > 0 ? `（${removed.apps.join('、')}）` : '';
+    parts.push(`アプリケーションの編集用データ${apps}`);
+  }
+  if (removed.thumbnails > 0) parts.push('サムネイル');
+  // 数KBの未参照データはどのPDFにもあるため、まとまった量のときだけ書く。
+  if (parts.length === 0 && removed.bytes >= 100 * 1024) parts.push('参照されていないデータ');
+  const texts = [];
+  if (parts.length > 0) texts.push(`${parts.join('と')}を取り除きました（${formatBytes(removed.bytes)}）。`);
+  if (deflated.count > 0) texts.push(`無圧縮のデータ${deflated.count}個を圧縮しました（${formatBytes(deflated.saved)}減）。`);
+  return texts.join('');
+}
+
 function showResult(before, result, limit) {
   show('working', false);
   const after = result.bytes.length;
   if (after >= before) {
     showError(
       result.images === 0
-        ? 'このPDFには画像がないため、軽くできませんでした。'
-        : 'このPDFは軽くできませんでした。下の内訳で、残った画像の種類を確認できます。',
+        ? 'このPDFは軽くできませんでした。画像も、取り除けるデータもありません。'
+        : 'このPDFは軽くできませんでした。下の内訳で、容量を占めている部分を確認できます。',
     );
     if (result.images > 0) showBreakdown(result);
     return;
@@ -164,7 +183,8 @@ function showResult(before, result, limit) {
   $('reduction').textContent = `${formatReduction(before, after)}減`;
   $('bar').style.width = `${Math.max(1, (after / before) * 100)}%`;
   const setting = result.setting ? `${result.setting.label}で書き出しました。` : '';
-  $('detail').textContent = `${setting}${result.pages}ページ、画像${result.images}枚のうち${result.replaced}枚を置き換えました。`;
+  const images = result.setting?.lossless || result.images === 0 ? '' : `、画像${result.images}枚のうち${result.replaced}枚を置き換えました`;
+  $('detail').textContent = `${setting}${result.pages}ページ${images}。${removedText(result)}`;
   const over = limit !== null && after > limit;
   $('warning').textContent = over
     ? `最小の設定でも ${formatBytes(limit)} 以下になりませんでした。下の内訳で、容量を占めている部分を確認できます。`

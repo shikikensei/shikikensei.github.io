@@ -11,7 +11,7 @@
 | [IQ Playground](https://shikikensei.github.io/iq-playground/) | IQ信号の位相、振幅、周波数を学ぶシミュレーター | [このリポジトリ](tools/iq-playground/) |
 | [データベース図鑑](https://shikikensei.github.io/db-zukan/) | データベースの種類と選び方を学ぶ教材（開発中） | [このリポジトリ](tools/db-zukan/) |
 | [スノーボードノート](https://shikikensei.github.io/snowboard-notes/) | 滑り方、道具、準備と上達のノウハウ集（開発中） | [このリポジトリ](tools/snowboard-notes/) |
-| [PDF軽量化](https://shikikensei.github.io/pdf-compress/) | PDFの中の画像の解像度を下げてファイルを軽くするツール（開発中） | [このリポジトリ](tools/pdf-compress/) |
+| [PDF軽量化](https://shikikensei.github.io/pdf-compress/) | 編集用データを取り除き、画像の解像度を下げてPDFを軽くするツール（開発中） | [このリポジトリ](tools/pdf-compress/) |
 | [PDF分割](https://shikikensei.github.io/pdf-split/) | PDFを指定した大きさ以下のファイルに分け、zipで保存するツール（開発中） | [このリポジトリ](tools/pdf-split/) |
 | [SnowSplit](https://shikikensei.github.io/snow-split/) | スノーボード走行会の割り勘精算 | [snow-split](https://github.com/shikikensei/snow-split) |
 | [レーダ入門シミュレータ](https://shikikensei.github.io/radar-intro-simulators/) | レーダの原理を学ぶ教材 | [radar-intro-simulators](https://github.com/shikikensei/radar-intro-simulators) |
