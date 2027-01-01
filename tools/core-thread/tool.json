@@ -1,0 +1,9 @@
+{
+  "id": "core-thread",
+  "name": "コアとスレッド",
+  "summary": "CPUのコアとスレッドの違いを、動かせる図で学ぶ教材です。仕様表の読み方から、並行と並列、PコアとEコア、Pythonのスレッドまで扱います。",
+  "category": "learning",
+  "status": "beta",
+  "added": "2027-01-02",
+  "updated": "2027-01-02"
+}

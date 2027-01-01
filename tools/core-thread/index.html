@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="CPUのコアとスレッドの違いを、動かせる図で学ぶ教材です。仕様表の読み方、並行と並列、PコアとEコア、Pythonのスレッドを扱います。">
+<title>コアとスレッド | Shiki Tools</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="/shared/theme.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <a href="/">Shiki Tools</a>
+    <h1>コアとスレッド</h1>
+  </div>
+  <label class="theme">表示
+    <select data-theme-select>
+      <option value="auto">自動</option>
+      <option value="light">ライト</option>
+      <option value="dark">ダーク</option>
+    </select>
+  </label>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="ページの選択">
+    <a href="#start" data-tab="start">はじめに</a>
+    <a href="#core" data-tab="core">1 コアの中身</a>
+    <a href="#os" data-tab="os">2 OSのスレッド</a>
+    <a href="#switch" data-tab="switch">3 並行と並列</a>
+    <a href="#hybrid" data-tab="hybrid">4 PコアとEコア</a>
+    <a href="#limit" data-tab="limit">5 コアを増やす限界</a>
+    <a href="#python" data-tab="python">6 Pythonのスレッド</a>
+    <a href="#practice" data-tab="practice">確認問題</a>
+    <a href="#words" data-tab="words">用語</a>
+  </nav>
+
+  <!-- はじめに -->
+  <section data-page="start">
+    <h2>コアとスレッドの違い</h2>
+    <p>コアは、命令を実行する回路です。スレッドは、コアで実行される処理の流れです。コアの数はCPUの製造時に決まり、スレッドの数はプログラムが決めます。</p>
+    <p>CPUの仕様表にある「スレッド」は、これとは別のものを数えています。「4コア8スレッド」の8は、同時に実行できる処理の流れの数です。OSからは処理の割り当て先が8個あるように見え、この割り当て先を論理プロセッサと呼びます。</p>
+    <div class="scroll">
+      <table class="meanings">
+        <thead><tr><th scope="col">言葉</th><th scope="col">指すもの</th><th scope="col">数を決めるもの</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">コア</th><td>命令を実行する回路</td><td>CPUの設計</td></tr>
+          <tr><th scope="row">スレッド<small>CPUの仕様表</small></th><td>同時に実行できる処理の流れの数。論理プロセッサの数と同じ</td><td>CPUの設計</td></tr>
+          <tr><th scope="row">スレッド<small>OSとプログラム</small></th><td>プログラムの中の処理の流れ</td><td>プログラム。論理プロセッサより多く作れる</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>この教材では、仕様表のほうを「論理プロセッサ」、OSとプログラムのほうを「スレッド」と書き分けます。</p>
+
+    <h2>仕様表の読み方</h2>
+    <div class="panel">
+      <div class="control">
+        <label for="cpu">CPU</label>
+        <select id="cpu"></select>
+      </div>
+      <p class="result" data-out="cpuResult" aria-live="polite"></p>
+      <div data-view="cpu"></div>
+      <p class="note">外側の枠がコア、中の四角が論理プロセッサです。</p>
+    </div>
+    <p>スレッド数がコア数の2倍のCPUと、同じ数のCPUがあります。違いは「1 コアの中身」で説明します。</p>
+
+    <h2>手元の機械の数</h2>
+    <p data-out="device"></p>
+    <p class="note">ブラウザは、実際より少ない数を答えることがあります。Windowsでは、タスクマネージャーの「パフォーマンス」で「CPU」を選ぶと、コア数と論理プロセッサ数を確認できます。</p>
+    <p class="next"><a href="#core">1 コアの中身</a></p>
+  </section>
+
+  <!-- 1 コアの中身 -->
+  <section data-page="core" hidden>
+    <h2>1つのコアに2つのスレッド</h2>
+    <p>コアの中には、足し算やメモリの読み取りなどを行う回路が複数あり、1サイクルに複数の命令を実行できます。ただし、メモリから値が届くのを待つ間や、前の計算の結果を待つ間は、使われない回路が出ます。</p>
+    <p>SMT（Simultaneous Multithreading）は、2つのスレッドの命令を1つのコアに入れ、空いた回路を使う方式です。Intelの製品ではハイパースレッディングと呼びます。多くの製品では、1つのコアが2スレッドを受け持ちます。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="load">処理の種類</label>
+        <select id="load"></select>
+      </div>
+      <div class="control">
+        <span id="mode-label">構成</span>
+        <div class="segments" role="group" aria-labelledby="mode-label">
+          <button type="button" data-mode="single">1コア<br>1スレッド</button>
+          <button type="button" data-mode="smt">1コア<br>2スレッド</button>
+          <button type="button" data-mode="dual">2コア<br>2スレッド</button>
+        </div>
+      </div>
+      <p class="result" data-out="slotResult" aria-live="polite"></p>
+      <div data-view="slots"></div>
+      <p class="usage" data-out="slotUsage"></p>
+      <p class="note">横が時間（サイクル）、縦が同時に実行できる4つの命令の欄です。AとBは別のスレッドの命令、破線は使われなかった欄です。1コア1スレッドでは、Aを終えてからBを実行します。図は模型で、速さの比は実際の製品の性能を示しません。</p>
+    </div>
+
+    <h2>コアごとに持つものと共有するもの</h2>
+    <p>SMTのコアは、レジスタ（計算中の値や、次に実行する命令の場所を覚える回路）をスレッドの数だけ持ちます。このため、OSからは論理プロセッサが2個あるように見えます。計算の回路とキャッシュ（近くに置く小さなメモリ）は、2つのスレッドが分け合います。</p>
+    <p>分け合うため、2スレッドにしても速さは2倍になりません。Intelが2002年に発表した論文では、サーバー向けの処理で最大30%の向上と報告されています。同じ論文によると、この仕組みのために増えたチップの面積は5%未満でした。</p>
+
+    <h2>SMTのないCPU</h2>
+    <p>SMTを持たないCPUでは、コア数と論理プロセッサ数が同じです。Intel Core Ultra 9 285Kは24コア24スレッド、AMD Ryzen 9 9950Xは16コア32スレッドです。コアの作りと必要な電力が違うため、スレッド数だけでは速さを比べられません。</p>
+    <p class="next"><a href="#os">2 OSのスレッド</a></p>
+  </section>
+
+  <!-- 2 OSのスレッド -->
+  <section data-page="os" hidden>
+    <h2>プログラムが作る処理の流れ</h2>
+    <p>プログラムを起動すると、OSはプロセスを1つ作ります。プロセスは実行中のプログラムのことで、専用のメモリを持ちます。プロセスの中には、命令を順に実行する流れが1つ以上あります。この流れがスレッドです。</p>
+    <p>たとえば、画面の操作を受け付けるスレッドと、ファイルを読み込むスレッドに分けると、読み込みの途中でも画面を操作できます。</p>
+
+    <h2>プロセスとスレッドの違い</h2>
+    <p>同じプロセスのスレッドは、メモリを共有します。別のプロセスのメモリは、通常は読み書きできません。同じ処理を2つのスレッドで行う構成と、2つのプロセスで行う構成を比べます。</p>
+    <div class="panel">
+      <div class="control">
+        <span id="together-label">構成</span>
+        <div class="segments" role="group" aria-labelledby="together-label">
+          <button type="button" data-together="yes">1つのプロセス</button>
+          <button type="button" data-together="no">2つのプロセス</button>
+        </div>
+      </div>
+      <p class="result" data-out="memoryResult" aria-live="polite"></p>
+      <div class="processes" data-view="memory"></div>
+      <div class="actions">
+        <button type="button" data-act="write">Aがxに5を書く</button>
+        <button type="button" data-act="crash">Aが異常を起こす</button>
+        <button type="button" data-act="reset">初めに戻す</button>
+      </div>
+      <p class="note">「異常」は、許可されていないメモリの読み書きのように、OSがプロセスを止める種類のものです。</p>
+    </div>
+    <p>スレッドは値を簡単に受け渡せますが、同時に書き換えると結果が狂うことがあります。この問題は「5 コアを増やす限界」で扱います。プロセスを分けると互いに影響しにくくなり、値の受け渡しにはOSの機能を使う手間がかかります。</p>
+    <div class="scroll">
+      <table class="meanings">
+        <thead><tr><th scope="col">項目</th><th scope="col">スレッドごと</th><th scope="col">プロセスごと</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">持つもの</th><td>レジスタの値、スタック（関数の途中の値を置く場所）</td><td>メモリ全体、開いているファイル</td></tr>
+          <tr><th scope="row">異常の範囲</th><td>同じプロセスの全スレッドが止まる</td><td>そのプロセスだけが止まる</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>スレッドとコアのつながり</h2>
+    <p>OSは、実行できるスレッドを論理プロセッサに割り当てます。割り当て先のない間、スレッドは順番を待ちます。通信やファイルの完了を待つスレッドには、論理プロセッサを割り当てません。数千のスレッドが存在していても機械が動くのは、ほとんどのスレッドがこの待ちの状態にあるためです。</p>
+    <p class="next"><a href="#switch">3 並行と並列</a></p>
+  </section>
+
+  <!-- 3 並行と並列 -->
+  <section data-page="switch" hidden>
+    <h2>並行と並列の違い</h2>
+    <p>並行は、複数の処理がどれも途中まで進んだ状態にあることです。並列は、複数の処理が同じ瞬間に実行されることです。論理プロセッサが1個でも、短い間隔で交代すれば並行になります。並列には2個以上が必要です。</p>
+    <div class="panel">
+      <div class="fields">
+        <label>論理プロセッサ
+          <select id="cpus"><option value="1" selected>1個</option><option value="2">2個</option><option value="4">4個</option></select>
+        </label>
+        <label>スレッド
+          <select id="threads"><option value="1">1つ</option><option value="2">2つ</option><option value="3" selected>3つ</option><option value="4">4つ</option><option value="5">5つ</option></select>
+        </label>
+        <label>交代の間隔
+          <select id="slice"><option value="2" selected>2目盛り</option><option value="3">3目盛り</option><option value="6">終わるまで</option></select>
+        </label>
+      </div>
+      <p class="result" data-out="shareResult" aria-live="polite"></p>
+      <div data-view="share"></div>
+      <dl class="readouts">
+        <div><dt>全部が終わるまで</dt><dd data-out="shareLength"></dd></div>
+        <div><dt>切り替えの回数</dt><dd data-out="shareSwitches"></dd></div>
+      </dl>
+      <p class="note">1つのスレッドの計算は6目盛りです。切り替えは1回1目盛りとし、実際の比率より長く描いています。</p>
+    </div>
+
+    <h2>コンテキストスイッチ</h2>
+    <p>スレッドを入れ替えるとき、OSは実行中のスレッドのレジスタの値を保存し、次のスレッドの値を戻します。この入れ替えをコンテキストスイッチと呼びます。入れ替えの間は、どちらのスレッドの計算も進みません。入れ替えた直後は、次のスレッドが使う値がキャッシュに残っていないことがあり、その分も遅くなります。</p>
+    <p>間隔を短くすると、操作への反応が早くなる一方で、切り替えに使う時間が増えます。上の図で論理プロセッサを1個にし、間隔を変えると確かめられます。計算を続けるスレッドを論理プロセッサの数より増やしても、全体が終わる時刻は早まりません。</p>
+    <p class="next"><a href="#hybrid">4 PコアとEコア</a></p>
+  </section>
+
+  <!-- 4 PコアとEコア -->
+  <section data-page="hybrid" hidden>
+    <h2>性質の違うコアの組み合わせ</h2>
+    <p>Pコア（Performance-core）は、1つのスレッドを速く進めることを優先したコアです。Eコア（Efficient-core）は小さく、電力あたりの処理量を優先したコアです。Intelによると、Pコア1個分の面積に複数のEコアが入ります。両方を載せると、重い処理をPコアで速く進めながら、多数の軽い処理をEコアで同時に進められます。</p>
+    <p>コアの性質が違うと、どのスレッドをどのコアに割り当てるかで、終わる時刻が変わります。次の図では、重い処理Aと、軽い処理BからFを割り当てます。</p>
+    <div class="panel">
+      <div class="control">
+        <span id="heavy-label">重い処理Aの割り当て先</span>
+        <div class="segments" role="group" aria-labelledby="heavy-label">
+          <button type="button" data-heavy="P">Pコア</button>
+          <button type="button" data-heavy="E">Eコア</button>
+        </div>
+      </div>
+      <p class="result" data-out="hybridResult" aria-live="polite"></p>
+      <div data-view="hybrid"></div>
+      <p class="note">模型では、Eコアの速さをPコアの半分とし、途中で別のコアへ移る動きを省いています。実際の速さの比は製品と処理によって違います。</p>
+    </div>
+    <p>割り当てを決めるのはOSです。Intelの製品には、実行中のスレッドの様子をOSに伝えるThread Directorという仕組みがあり、OSはこの情報を使って割り当て先を選びます。</p>
+
+    <h2>仕様表での数え方</h2>
+    <p>仕様表の「24コア」がPコア8個とEコア16個の合計を指すことがあります。コア数だけを見て、同じ24コアの別のCPUと同じ速さだと判断することはできません。Pコアだけがハイパースレッディングに対応する製品では、スレッド数がコア数の2倍になりません。たとえばPコア8個とEコア16個なら、8×2＋16で32スレッドです。</p>
+    <p class="next"><a href="#limit">5 コアを増やす限界</a></p>
+  </section>
+
+  <!-- 5 コアを増やす限界 -->
+  <section data-page="limit" hidden>
+    <h2>順番にしか実行できない処理</h2>
+    <p>コアを2倍にしても、速さは2倍になるとは限りません。処理の中に、前の結果が出てからでないと始められない部分があるためです。その部分の時間は、コアを増やしても変わりません。</p>
+    <div class="panel">
+      <div class="fields">
+        <label>並列に実行できる割合
+          <select id="share"></select>
+        </label>
+        <label>コア数
+          <select id="cores"></select>
+        </label>
+      </div>
+      <p class="result" data-out="amdahlResult" aria-live="polite"></p>
+      <svg class="chart" data-view="amdahl" viewBox="0 0 360 220" role="img"></svg>
+      <p class="note">図の上を指すと、コア数を選べます。横軸は、1目盛りごとにコア数が2倍になります。</p>
+    </div>
+    <p>この関係をアムダールの法則と呼びます。並列に実行できる割合をp、コア数をnとすると、速さは 1 ÷（1 − p ＋ p ÷ n）倍です。もとになった考え方は、IBMのジーン・アムダールが1967年に発表しました。仕事の量を変えずにコアを増やす場合の式なので、コアを増やしてより大きな仕事を扱う場合には、そのまま当てはまりません。</p>
+
+    <h2>同じ値の同時の書き換え</h2>
+    <p>共有する変数に1を足す処理は、値を読む、1を足す、書き戻す、の3手に分かれます。2つのスレッドの手順が混ざると、片方の足し算が失われます。下のボタンで、AとBを1手ずつ好きな順に進めてください。</p>
+    <div class="panel">
+      <div class="control">
+        <span id="locked-label">ロック</span>
+        <div class="segments" role="group" aria-labelledby="locked-label">
+          <button type="button" data-locked="no">使わない</button>
+          <button type="button" data-locked="yes">使う</button>
+        </div>
+      </div>
+      <p class="result" data-out="raceResult" aria-live="polite"></p>
+      <div class="split">
+        <div>
+          <dl class="readouts">
+            <div><dt>共有の変数</dt><dd data-out="count"></dd></div>
+            <div><dt>Aの手元の値</dt><dd data-out="copyA"></dd></div>
+            <div><dt>Bの手元の値</dt><dd data-out="copyB"></dd></div>
+          </dl>
+          <div class="actions pair">
+            <button type="button" data-step="A"></button>
+            <button type="button" data-step="B"></button>
+          </div>
+          <div class="actions">
+            <button type="button" data-race="lose">交互に進めた例</button>
+            <button type="button" data-race="reset">初めに戻す</button>
+          </div>
+        </div>
+        <ol class="log" data-out="raceLog" aria-label="実行した手順"></ol>
+      </div>
+    </div>
+    <p>ロックは、共有する値を扱うスレッドを同時に1つに限る仕組みです。取れなかったスレッドは、放されるまで待ちます。</p>
+
+    <h2>ロックの待ち時間</h2>
+    <p>ロックの中の処理は、コアが何個あっても同時に1つしか進みません。4コアで4つのスレッドを動かし、ロックの中で行う処理の割合を変えます。</p>
+    <div class="panel">
+      <div class="control">
+        <label for="locked-part">ロックの中で行う割合</label>
+        <select id="locked-part"></select>
+      </div>
+      <p class="result" data-out="contentionResult" aria-live="polite"></p>
+      <div data-view="contention"></div>
+    </div>
+    <p>ロックの中で行う処理を短くするか、スレッドごとに別の値へ書いて最後に合計すると、待ち時間が減ります。</p>
+    <p class="next"><a href="#python">6 Pythonのスレッド</a></p>
+  </section>
+
+  <!-- 6 Python のスレッド -->
+  <section data-page="python" hidden>
+    <h2>GILの働き</h2>
+    <p>広く使われているPythonの処理系（CPython）には、GIL（Global Interpreter Lock）というロックがあります。Pythonのコードを実行するスレッドは、GILを持つ必要があります。GILは通常、プロセスに1つなので、スレッドを4つ作って4コアの機械で動かしても、Pythonのコードは同時に1つのスレッドでしか進みません。</p>
+    <p>通信やファイルの完了を待つ間、スレッドはGILを放します。このため、待ち時間の長い仕事では、スレッドを使うと速くなります。</p>
+
+    <h2>方法ごとの比較</h2>
+    <p>4つの仕事を、4コアの機械で、方法を変えて進めます。</p>
+    <div class="panel">
+      <div class="control">
+        <span id="job-label">仕事の種類</span>
+        <div class="segments" role="group" aria-labelledby="job-label">
+          <button type="button" data-job="compute">計算</button>
+          <button type="button" data-job="network">通信待ち</button>
+        </div>
+      </div>
+      <div class="control">
+        <label for="method">方法</label>
+        <select id="method"></select>
+      </div>
+      <p class="result" data-out="pythonResult" aria-live="polite"></p>
+      <div data-view="python"></div>
+      <h3>全部が終わるまでの目盛り</h3>
+      <table class="compare">
+        <thead><tr><th scope="col">方法</th><th scope="col">目盛り</th><th scope="col"><span class="hide">長さ</span></th></tr></thead>
+        <tbody data-view="methods"></tbody>
+      </table>
+      <p class="note">計算の仕事は、Pythonのコードだけで書いた場合です。プロセスを作る時間、値の受け渡し、切り替えの時間は省いています。</p>
+    </div>
+
+    <h2>非同期処理との違い</h2>
+    <p>asyncioは、1つのスレッドの中で複数の仕事を進めます。スレッドの交代はOSやPythonの処理系が決めますが、asyncioの交代は、プログラムに <code>await</code> と書いた場所で起こります。<code>await</code> のない長い計算を入れると、その間はほかの仕事が止まります。</p>
+
+    <h2>方法の選び方</h2>
+    <div class="scroll">
+      <table class="meanings">
+        <thead><tr><th scope="col">仕事</th><th scope="col">合う方法</th><th scope="col">注意点</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">通信待ちが多い</th><td>スレッド、asyncio</td><td>asyncioは、通信のライブラリも対応している必要がある</td></tr>
+          <tr><th scope="row">Pythonのコードで計算する</th><td>プロセス</td><td>値を受け渡すたびに、変換と複写の時間がかかる</td></tr>
+          <tr><th scope="row">計算をライブラリに任せる</th><td>まずライブラリの設定を確認</td><td>計算中にGILを放すライブラリでは、スレッドでも並列になる</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>GILのないPython</h2>
+    <p>Python 3.13から、GILを無効にした版（free-threaded版）を選べます。3.14で正式な対応になりました。通常の版には、2027年1月の時点でもGILがあります。GILのない版では、スレッドが複数のコアで同時に計算できます。1つのスレッドで動かすと、通常の版より少し遅くなります。Python 3.14の公式文書では、標準のベンチマークで平均約1%から8%の差とされています。</p>
+    <p>GILがあっても、「読む、足す、書く」の途中でスレッドが交代することはあります。共有する値の書き換えには、どちらの版でもロックを使います。</p>
+    <p class="next"><a href="#practice">確認問題</a></p>
+  </section>
+
+  <!-- 確認問題 -->
+  <section data-page="practice" hidden>
+    <h2>確認問題</h2>
+    <div class="panel quiz">
+      <p class="progress" data-out="quizProgress"></p>
+      <p class="scenario" data-out="quizText"></p>
+      <div class="choices" data-view="choices"></div>
+      <div data-out="quizFeedback" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" class="primary" data-quiz="next" hidden>次の問題</button>
+        <button type="button" data-quiz="restart" hidden>最初からやり直す</button>
+      </div>
+    </div>
+    <p class="next"><a href="#words">用語</a></p>
+  </section>
+
+  <!-- 用語 -->
+  <section data-page="words" hidden>
+    <h2>用語の一覧</h2>
+    <dl class="words" data-view="words"></dl>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>操作の内容と論理プロセッサの数は、外部に送信しません。この端末にも保存しません。</p>
+  <p><a href="/">Shiki Tools</a></p>
+</footer>
+</body>
+</html>
