@@ -10,8 +10,13 @@ describe('jpegInfo', () => {
     ]);
 
   test('幅、高さ、色成分の数を読む', () => {
-    assert.deepEqual(jpegInfo(jpeg(3)), { width: 600, height: 300, components: 3 });
-    assert.deepEqual(jpegInfo(jpeg(4, 0xc2)), { width: 600, height: 300, components: 4 });
+    assert.deepEqual(jpegInfo(jpeg(3)), { width: 600, height: 300, components: 3, adobe: false });
+    assert.deepEqual(jpegInfo(jpeg(4, 0xc2)), { width: 600, height: 300, components: 4, adobe: false });
+  });
+
+  test('Adobeの目印を見分ける', () => {
+    const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xee, 0x00, 0x07, 0x41, 0x64, 0x6f, 0x62, 0x65, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x02, 0x00, 0x03, 4, 0, 0, 0]);
+    assert.deepEqual(jpegInfo(bytes), { width: 3, height: 2, components: 4, adobe: true });
   });
 
   test('JPEGでないデータと、大きさの情報がないデータは null', () => {

@@ -52,12 +52,16 @@ function lastParams(dict, count) {
   return undefined;
 }
 
-/** 色空間を、扱える種類（gray、rgb、indexed）に分ける。扱えない場合は null を返す。 */
+/**
+ * 色空間を、扱える種類（gray、rgb、cmyk、indexed）に分ける。扱えない場合は null を返す。
+ * cmyk は、JPEGの画像に限って扱う。
+ */
 function colorKind(space, context) {
   if (space instanceof PDFName) {
     const id = space.asString();
     if (id === '/DeviceGray' || id === '/CalGray') return { kind: 'gray' };
     if (id === '/DeviceRGB' || id === '/CalRGB') return { kind: 'rgb' };
+    if (id === '/DeviceCMYK') return { kind: 'cmyk' };
     return null;
   }
   if (!(space instanceof PDFArray) || space.size() === 0) return null;
@@ -68,11 +72,11 @@ function colorKind(space, context) {
   if (id === '/ICCBased') {
     const profile = space.lookup(1);
     const count = profile instanceof PDFRawStream ? numberOf(profile.dict, 'N') : undefined;
-    return count === 1 ? { kind: 'gray' } : count === 3 ? { kind: 'rgb' } : null;
+    return count === 1 ? { kind: 'gray' } : count === 3 ? { kind: 'rgb' } : count === 4 ? { kind: 'cmyk' } : null;
   }
   if (id === '/Indexed' && space.size() >= 4) {
     const base = colorKind(space.lookup(1), context);
-    if (!base || base.kind === 'indexed') return null;
+    if (!base || base.kind === 'indexed' || base.kind === 'cmyk') return null;
     const table = space.lookup(3);
     let palette;
     if (table instanceof PDFString || table instanceof PDFHexString) palette = table.asBytes();
@@ -83,25 +87,41 @@ function colorKind(space, context) {
   return null;
 }
 
+/** Decode の配列を数の配列にする。指定がなければ null を返す。 */
+function decodeArray(dict) {
+  const decode = dict.lookup(name('Decode'));
+  if (!(decode instanceof PDFArray)) return null;
+  return decode.asArray().map((item) => {
+    const value = dict.context.lookup(item);
+    return value instanceof PDFNumber ? value.asNumber() : NaN;
+  });
+}
+const isPairs = (values, low, high) => values.every((value, index) => value === (index % 2 === 0 ? low : high));
+
 /**
- * 画像を読み、codec に渡す形にする。扱えない画像は null を返す。
- * @returns {null | { width: number, height: number, rgb: boolean, source: object }}
+ * 画像を読み、codec に渡す形にする。扱えない画像は、理由を skip に入れて返す。
+ * 理由は REASONS（main.js）のキーと対応する。
+ * @returns {{ skip: string } | { width: number, height: number, rgb: boolean, source: object }}
  */
 function readImage(stream) {
   const { dict } = stream;
-  const width = numberOf(dict, 'Width');
-  const height = numberOf(dict, 'Height');
-  if (!width || !height || width * height > MAX_PIXELS) return null;
-  // 型抜き用の画像、色の対応を入れ替える画像、特定の色を透明にする画像は、JPEGにすると表示が変わる。
-  if (dict.has(name('ImageMask')) && dict.lookup(name('ImageMask')).toString() === 'true') return null;
-  if (dict.has(name('Decode'))) return null;
-  if (dict.lookup(name('Mask')) instanceof PDFArray) return null;
-
-  const color = colorKind(dict.lookup(name('ColorSpace')), dict.context);
-  if (!color) return null;
   const filters = filtersOf(dict);
   const last = filters.at(-1);
-  if (filters.slice(0, -1).some((filter) => filter === 'DCTDecode')) return null;
+  // 型抜き用の画像と白黒2値の画像は、すでに小さく、JPEGにすると文字の輪郭が崩れる。
+  if (dict.has(name('ImageMask')) && dict.lookup(name('ImageMask')).toString() === 'true') return { skip: 'bilevel' };
+  if (last === 'CCITTFaxDecode' || last === 'JBIG2Decode') return { skip: 'bilevel' };
+  if (last === 'JPXDecode') return { skip: 'jpx' };
+  const width = numberOf(dict, 'Width');
+  const height = numberOf(dict, 'Height');
+  if (!width || !height) return { skip: 'format' };
+  if (width * height > MAX_PIXELS) return { skip: 'large' };
+  // 特定の色を透明にする画像は、JPEGにすると色が変わり、透明にならなくなる。
+  if (dict.lookup(name('Mask')) instanceof PDFArray) return { skip: 'format' };
+
+  const color = colorKind(dict.lookup(name('ColorSpace')), dict.context);
+  if (!color) return { skip: 'color' };
+  if (filters.slice(0, -1).some((filter) => filter === 'DCTDecode')) return { skip: 'format' };
+  const decode = decodeArray(dict);
 
   if (last === 'DCTDecode') {
     let jpeg = stream.contents;
@@ -112,20 +132,30 @@ function readImage(stream) {
       jpeg = decodePDFRawStream(PDFRawStream.of(outer, stream.contents)).decode();
     }
     const info = jpegInfo(jpeg);
-    const expected = color.kind === 'gray' ? 1 : color.kind === 'rgb' ? 3 : 0;
-    if (!info || info.components !== expected) return null;
-    return { width: info.width, height: info.height, rgb: color.kind === 'rgb', source: { jpeg } };
+    if (!info) return { skip: 'format' };
+    if (color.kind === 'cmyk') {
+      // ブラウザは、Adobeの目印があるCMYKのJPEGを、値が反転しているものとして読む。
+      // PDFでは反転を Decode で指定するため、両方がそろった画像だけが同じ色になる。
+      if (info.components !== 4 || !info.adobe || !decode || !isPairs(decode, 1, 0)) return { skip: 'cmyk' };
+    } else {
+      if (info.components !== (color.kind === 'gray' ? 1 : color.kind === 'rgb' ? 3 : 0)) return { skip: 'format' };
+      if (decode && !isPairs(decode, 0, 1)) return { skip: 'format' };
+    }
+    return { width: info.width, height: info.height, rgb: color.kind === 'rgb', cmyk: color.kind === 'cmyk', source: { jpeg } };
   }
 
-  if (last !== 'FlateDecode' && last !== 'LZWDecode' && last !== undefined) return null;
+  if (color.kind === 'cmyk') return { skip: 'cmyk' };
+  if (last !== 'FlateDecode' && last !== 'LZWDecode' && last !== undefined) return { skip: 'format' };
   const bits = numberOf(dict, 'BitsPerComponent');
-  if (color.kind === 'indexed' ? ![1, 2, 4, 8].includes(bits) : bits !== 8) return null;
+  if (bits === 1 && color.kind !== 'indexed') return { skip: 'bilevel' };
+  if (color.kind === 'indexed' ? ![1, 2, 4, 8].includes(bits) : bits !== 8) return { skip: 'format' };
+  if (decode && !(color.kind === 'indexed' ? decode[0] === 0 && decode[1] === 2 ** bits - 1 : isPairs(decode, 0, 1))) return { skip: 'format' };
   let data = decodePDFRawStream(stream).decode();
   const params = lastParams(dict, filters.length);
   const predictor = (params && numberOf(params, 'Predictor')) ?? 1;
   if (predictor !== 1) {
     const colors = (params && numberOf(params, 'Colors')) ?? 1;
-    if (((params && numberOf(params, 'BitsPerComponent')) ?? 8) !== 8) return null;
+    if (((params && numberOf(params, 'BitsPerComponent')) ?? 8) !== 8) return { skip: 'format' };
     data = undoPredictor(data, { predictor, colors, columns: (params && numberOf(params, 'Columns')) ?? 1 });
   }
   const rgba = toRgba(data, { width, height, bits, ...color });
@@ -182,7 +212,9 @@ async function deflate(bytes) {
  * @param {{ render: Function }} codec
  *   render(source, width, height) は、{ jpeg(quality), gray(), close() } を持つ値を返す。
  * @param {(progress: { done: number, total: number }) => void} [onProgress]
- * @returns {Promise<{ bytes: Uint8Array, images: number, replaced: number, pages: number }>}
+ * @returns {Promise<{ bytes: Uint8Array, images: number, replaced: number, pages: number,
+ *   kept: Record<string, { count: number, bytes: number }>, imageBytes: number }>}
+ *   kept は元のまま残した画像の理由ごとの集計、imageBytes は処理後の画像の合計のバイト数。
  */
 export async function compressPdf(bytes, setting, codec, onProgress = () => {}) {
   let doc;
@@ -217,26 +249,40 @@ export async function compressPdf(bytes, setting, codec, onProgress = () => {}) 
 
   let replaced = 0;
   let done = 0;
+  let imageBytes = 0;
+  /** 元のまま残した画像の、理由ごとの枚数とバイト数。 */
+  const kept = {};
   onProgress({ done, total: images.length });
   for (const [ref, stream] of images) {
+    const before = stream.contents.length;
+    let reason = 'format';
     if (!fixed.has(ref)) {
       try {
-        if (await replaceImage(stream, masks.has(ref), sizes.get(ref) ?? fallback, setting, codec)) replaced += 1;
+        reason = await replaceImage(stream, masks.has(ref), sizes.get(ref) ?? fallback, setting, codec);
       } catch {
         // 読めない画像と、端末のメモリに収まらない画像は、元のまま残す。
+        reason = 'failed';
       }
     }
+    if (reason === null) replaced += 1;
+    else {
+      kept[reason] ??= { count: 0, bytes: 0 };
+      kept[reason].count += 1;
+      kept[reason].bytes += before;
+    }
+    imageBytes += stream.contents.length;
     done += 1;
     onProgress({ done, total: images.length });
   }
 
   const output = await doc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
-  return { bytes: output, images: images.length, replaced, pages: doc.getPageCount() };
+  return { bytes: output, images: images.length, replaced, pages: doc.getPageCount(), kept, imageBytes };
 }
 
+/** 置き換えた場合は null、残した場合は理由を返す。 */
 async function replaceImage(stream, isMask, page, { dpi, quality }, codec) {
   const image = readImage(stream);
-  if (!image) return false;
+  if (image.skip) return image.skip;
   const size = targetSize(image.width, image.height, page, dpi);
   const rendered = await codec.render(image.source, size.width, size.height);
   let data;
@@ -246,7 +292,7 @@ async function replaceImage(stream, isMask, page, { dpi, quality }, codec) {
   } finally {
     rendered.close();
   }
-  if (data.length >= stream.contents.length * KEEP_RATIO) return false;
+  if (data.length >= stream.contents.length * KEEP_RATIO) return 'small';
 
   const { dict } = stream;
   dict.set(name('Width'), PDFNumber.of(size.width));
@@ -257,8 +303,10 @@ async function replaceImage(stream, isMask, page, { dpi, quality }, codec) {
   // カラーの画像は元の色空間（ICCプロファイルを含む）を残す。グレーと色の表の画像は、出力が3成分になるため書き換える。
   if (isMask) dict.set(name('ColorSpace'), name('DeviceGray'));
   else if (!image.rgb) dict.set(name('ColorSpace'), name('DeviceRGB'));
+  // ブラウザがCMYKのJPEGをRGBに直して読むため、出力はRGBになる。反転の指定は不要になる。
+  dict.delete(name('Decode'));
   stream.updateContents(data);
-  return true;
+  return null;
 }
 
 /**

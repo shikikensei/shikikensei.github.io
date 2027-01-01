@@ -4,12 +4,13 @@
 export const MAX_PIXELS = 64_000_000;
 
 /**
- * JPEGの幅、高さ、色成分の数を読む。JPEGでなければ null を返す。
+ * JPEGの幅、高さ、色成分の数と、Adobeの目印（APP14）の有無を読む。JPEGでなければ null を返す。
  * @param {Uint8Array} bytes
  */
 export function jpegInfo(bytes) {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   let at = 2;
+  let adobe = false;
   while (at + 9 < bytes.length) {
     if (bytes[at] !== 0xff) return null;
     const marker = bytes[at + 1];
@@ -29,9 +30,12 @@ export function jpegInfo(bytes) {
         height: (bytes[at + 5] << 8) | bytes[at + 6],
         width: (bytes[at + 7] << 8) | bytes[at + 8],
         components: bytes[at + 9],
+        adobe,
       };
     }
     if (marker === 0xda || length < 2) return null;
+    // "Adobe" で始まるAPP14。
+    if (marker === 0xee && bytes[at + 4] === 0x41 && bytes[at + 5] === 0x64 && bytes[at + 6] === 0x6f) adobe = true;
     at += 2 + length;
   }
   return null;
