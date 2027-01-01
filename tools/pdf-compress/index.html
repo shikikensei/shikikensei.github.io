@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="PDFの中の画像の解像度を下げて、ファイルを軽くします。処理はブラウザの中で行い、PDFを外部に送信しません。">
+<meta name="description" content="編集用データを取り除き、画像の解像度を下げて、PDFを軽くします。処理はブラウザの中で行い、PDFを外部に送信しません。">
 <title>PDF軽量化 | Shiki Tools</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/shared/tokens.css">
@@ -29,7 +29,7 @@
 </header>
 
 <main class="wrap">
-  <p class="lead">PDFの中の画像の解像度を下げて、ファイルを軽くします。処理はこの端末のブラウザの中で行い、PDFを外部に送信しません。</p>
+  <p class="lead">PDFから表示に使わないデータを取り除き、必要に応じて画像の解像度を下げて、ファイルを軽くします。処理はこの端末のブラウザの中で行い、PDFを外部に送信しません。</p>
 
   <section class="panel" aria-labelledby="file-title">
     <h2 id="file-title">1. PDFを選ぶ</h2>
@@ -46,8 +46,10 @@
       <legend class="hidden">軽くする程度</legend>
       <label><input type="radio" name="mode" value="limit" checked>
         <span><b>指定の大きさ以下にする</b>
-        <small>画質の高い設定から順に試し、指定の大きさに収まった時点で止めます。</small>
+        <small>画質を変えない設定から順に試し、指定の大きさに収まった時点で止めます。</small>
         <span class="limit"><input type="number" id="limit" min="1" max="2000" step="1" value="30" inputmode="numeric" aria-label="上限の大きさ（MB）"> MB以下</span></span></label>
+      <label><input type="radio" name="mode" value="lossless">
+        <span><b>画質を変えない</b><small>画像には手を加えず、表示に使わないデータだけを取り除きます。</small></span></label>
       <label><input type="radio" name="mode" value="high">
         <span><b>画質優先</b><small>200 dpi。印刷する資料向けです。</small></span></label>
       <label><input type="radio" name="mode" value="standard">
@@ -55,6 +57,8 @@
       <label><input type="radio" name="mode" value="small">
         <span><b>軽さ優先</b><small>100 dpi。小さい文字の入った画像は読みにくくなります。</small></span></label>
     </fieldset>
+    <label class="option"><input type="checkbox" id="edit-data" checked>
+      <span>編集用データを取り除く<small>Illustratorなどが再編集のために保存したデータです。表示は変わりませんが、取り除いたPDFは元のアプリケーションで再編集しにくくなります。</small></span></label>
     <button type="button" class="primary" id="run" disabled>軽くする</button>
   </section>
 
@@ -84,8 +88,9 @@
   <section class="panel about" aria-labelledby="about-title">
     <h2 id="about-title">軽くなるPDFと軽くならないPDF</h2>
     <ul>
-      <li>スキャンした書類や、写真を多く含む資料は軽くなります。容量の大半を画像が占めているためです。</li>
-      <li>文字と図形だけのPDFは、ほとんど軽くなりません。文字、図形、しおり、リンクには手を加えないためです。</li>
+      <li>Illustratorなどで作ったPDFは、再編集のためのデータを含む場合があります。このデータを取り除くと、画質を変えずに大きく軽くなります。</li>
+      <li>スキャンした書類や、写真を多く含む資料は、画像の解像度を下げる設定で軽くなります。</li>
+      <li>文字と図形だけで、編集用データもないPDFは、ほとんど軽くなりません。文字、図形、しおり、リンクには手を加えないためです。</li>
       <li>画像の解像度は、画像がページいっぱいに置かれたものとして計算します。ページより小さく置かれた画像は、表示より細かいまま残ります。</li>
       <li>白黒2値の画像とJPEG 2000の画像は、元のまま残します。印刷用の色（CMYK）の画像は、JPEGの一部だけを置き換え、色が少し変わる場合があります。</li>
       <li>軽くならなかった場合は、結果の下の内訳で、残った画像の種類を確認できます。</li>

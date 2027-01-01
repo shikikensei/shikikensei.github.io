@@ -15,6 +15,7 @@ import {
   PDFString,
 } from '../vendor/pdf-lib.esm.min.js';
 import { jpegInfo, MAX_PIXELS, targetSize, toRgba, undoPredictor } from './image.js';
+import { collectGarbage, deflateStreams, stripUnused } from './optimize.js';
 
 /** 置き換え後のデータがこの割合より大きい場合は、元の画像を残す。 */
 const KEEP_RATIO = 0.9;
@@ -208,13 +209,18 @@ async function deflate(bytes) {
 
 /**
  * @param {Uint8Array} bytes 元のPDF
- * @param {{ dpi: number, quality: number }} setting 解像度の上限と、JPEGの品質（0〜1）
+ * @param {{ dpi?: number, quality?: number, lossless?: boolean, editData?: boolean }} setting
+ *   解像度の上限と、JPEGの品質（0〜1）。lossless が真のとき、画像を置き換えない。
+ *   editData が偽のとき、アプリケーションの編集用データを残す（既定は削除）。
  * @param {{ render: Function }} codec
  *   render(source, width, height) は、{ jpeg(quality), gray(), close() } を持つ値を返す。
  * @param {(progress: { done: number, total: number }) => void} [onProgress]
  * @returns {Promise<{ bytes: Uint8Array, images: number, replaced: number, pages: number,
- *   kept: Record<string, { count: number, bytes: number }>, imageBytes: number }>}
+ *   kept: Record<string, { count: number, bytes: number }>, imageBytes: number,
+ *   removed: { apps: string[], editData: number, thumbnails: number, objects: number, bytes: number },
+ *   deflated: { count: number, saved: number } }>}
  *   kept は元のまま残した画像の理由ごとの集計、imageBytes は処理後の画像の合計のバイト数。
+ *   removed は外した編集用データとサムネイルの数と、取り除いたデータの数とバイト数。
  */
 export async function compressPdf(bytes, setting, codec, onProgress = () => {}) {
   let doc;
@@ -225,6 +231,9 @@ export async function compressPdf(bytes, setting, codec, onProgress = () => {}) 
   }
   // 暗号化されたPDFは、画像のデータを読めない。
   if (doc.isEncrypted) throw new PdfError('encrypted');
+
+  // 先に不要なデータを取り除き、表示に使わない画像を数えたり置き換えたりしないようにする。
+  const removed = { ...stripUnused(doc, { editData: setting.editData !== false }), ...collectGarbage(doc) };
 
   const images = [];
   const masks = new Set();
@@ -255,8 +264,8 @@ export async function compressPdf(bytes, setting, codec, onProgress = () => {}) 
   onProgress({ done, total: images.length });
   for (const [ref, stream] of images) {
     const before = stream.contents.length;
-    let reason = 'format';
-    if (!fixed.has(ref)) {
+    let reason = setting.lossless ? 'lossless' : 'format';
+    if (!setting.lossless && !fixed.has(ref)) {
       try {
         reason = await replaceImage(stream, masks.has(ref), sizes.get(ref) ?? fallback, setting, codec);
       } catch {
@@ -275,8 +284,9 @@ export async function compressPdf(bytes, setting, codec, onProgress = () => {}) 
     onProgress({ done, total: images.length });
   }
 
+  const deflated = await deflateStreams(doc);
   const output = await doc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
-  return { bytes: output, images: images.length, replaced, pages: doc.getPageCount(), kept, imageBytes };
+  return { bytes: output, images: images.length, replaced, pages: doc.getPageCount(), kept, imageBytes, removed, deflated };
 }
 
 /** 置き換えた場合は null、残した場合は理由を返す。 */
@@ -312,7 +322,7 @@ async function replaceImage(stream, isMask, page, { dpi, quality }, codec) {
 /**
  * 指定の大きさ以下になるまで、設定を画質の高い順に試す。どの設定でも届かない場合は、最後の結果を返す。
  * @param {Uint8Array} bytes
- * @param {{ id: string, dpi: number, quality: number }[]} settings 画質の高い順
+ * @param {{ id: string, dpi?: number, quality?: number, lossless?: boolean, editData?: boolean }[]} settings 画質の高い順
  * @param {number} limit 上限のバイト数
  * @param {(progress: { done: number, total: number, attempt: number }) => void} [onProgress]
  */
@@ -321,8 +331,9 @@ export async function compressToLimit(bytes, settings, limit, codec, onProgress 
   for (const [index, setting] of settings.entries()) {
     result = await compressPdf(bytes, setting, codec, (progress) => onProgress({ ...progress, attempt: index + 1 }));
     result.setting = setting;
-    // 画像を1枚も置き換えられない場合は、設定を変えても結果が同じになる。
-    if (result.bytes.length <= limit || result.replaced === 0) break;
+    if (result.bytes.length <= limit) break;
+    // 画像を1枚も置き換えられない場合は、解像度を変えても結果が同じになる。
+    if (!setting.lossless && result.replaced === 0) break;
   }
   return result;
 }
