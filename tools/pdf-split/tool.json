@@ -1,0 +1,9 @@
+{
+  "id": "pdf-split",
+  "name": "PDF分割",
+  "summary": "PDFを、指定した大きさ以下のファイルにページ単位で分けて、zipで保存します。処理はブラウザの中で行い、PDFを外部に送信しません。",
+  "category": "work",
+  "status": "beta",
+  "added": "2027-01-01",
+  "updated": "2027-01-01"
+}

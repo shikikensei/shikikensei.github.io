@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="PDFを、指定した大きさ以下のファイルにページ単位で分けて、zipで保存します。処理はブラウザの中で行い、PDFを外部に送信しません。">
+<title>PDF分割 | Shiki Tools</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="/shared/theme.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <a href="/">Shiki Tools</a>
+    <h1>PDF分割</h1>
+  </div>
+  <label class="theme">表示
+    <select data-theme-select>
+      <option value="auto">自動</option>
+      <option value="light">ライト</option>
+      <option value="dark">ダーク</option>
+    </select>
+  </label>
+</header>
+
+<main class="wrap">
+  <p class="lead">PDFを、指定した大きさ以下のファイルにページ単位で分けます。処理はこの端末のブラウザの中で行い、PDFを外部に送信しません。</p>
+
+  <form id="form" class="panel" novalidate>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <span class="drop-text">ここにPDFを置くか、押して選びます</span>
+      <span class="picked" id="picked" hidden></span>
+    </label>
+    <label class="limit">1ファイルの上限
+      <input type="number" id="limit" min="1" max="2000" step="1" value="30" inputmode="decimal"> MB</label>
+    <button type="submit" class="primary" id="run" disabled>分割する</button>
+  </form>
+
+  <section class="panel" aria-labelledby="result-title" id="result" hidden>
+    <h2 id="result-title">結果</h2>
+    <div id="working" hidden>
+      <progress id="progress" max="1" aria-labelledby="progress-text"></progress>
+      <p id="progress-text" role="status"></p>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <div id="done" hidden>
+      <p id="summary" role="status"></p>
+      <p class="warn" id="warning" hidden></p>
+      <a class="primary" id="download">zipで保存</a>
+      <ul id="parts" aria-label="分けたPDF"></ul>
+    </div>
+  </section>
+
+  <section class="panel about" aria-labelledby="about-title">
+    <h2 id="about-title">分割の仕様</h2>
+    <ul>
+      <li>ページの順に詰め、次のページを入れると上限を超えるところで分けます。ページの内容と画質は変わりません。</li>
+      <li>1 MBは100万バイトとして数えます。</li>
+      <li>複数のページで使うフォントや画像は、それぞれのファイルに入ります。このため、合計は元のPDFより大きくなる場合があります。</li>
+      <li>しおりは引き継ぎません。文書内のほかのページへのリンクは、動かない場合があります。</li>
+      <li>パスワードや編集の制限が付いたPDFは分割できません。電子署名は無効になります。</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
