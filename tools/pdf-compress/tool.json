@@ -1,0 +1,9 @@
+{
+  "id": "pdf-compress",
+  "name": "PDF軽量化",
+  "summary": "PDFの中の画像の解像度を下げて、ファイルを軽くします。処理はブラウザの中で行い、PDFを外部に送信しません。",
+  "category": "work",
+  "status": "beta",
+  "added": "2027-01-01",
+  "updated": "2027-01-01"
+}
