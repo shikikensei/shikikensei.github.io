@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | [IQ Playground](https://shikikensei.github.io/iq-playground/) | IQ信号の位相、振幅、周波数を学ぶシミュレーター | [このリポジトリ](tools/iq-playground/) |
 | [データベース図鑑](https://shikikensei.github.io/db-zukan/) | データベースの種類と選び方を学ぶ教材（開発中） | [このリポジトリ](tools/db-zukan/) |
+| [コアとスレッド](https://shikikensei.github.io/core-thread/) | CPUのコアとスレッドの違いを学ぶ教材（開発中） | [このリポジトリ](tools/core-thread/) |
 | [スノーボードノート](https://shikikensei.github.io/snowboard-notes/) | 滑り方、道具、準備と上達のノウハウ集（開発中） | [このリポジトリ](tools/snowboard-notes/) |
 | [PDF軽量化](https://shikikensei.github.io/pdf-compress/) | 編集用データを取り除き、画像の解像度を下げてPDFを軽くするツール（開発中） | [このリポジトリ](tools/pdf-compress/) |
 | [PDF分割](https://shikikensei.github.io/pdf-split/) | PDFを指定した大きさ以下のファイルに分け、zipで保存するツール（開発中） | [このリポジトリ](tools/pdf-split/) |
